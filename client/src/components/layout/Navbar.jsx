@@ -1,8 +1,7 @@
-// src/components/layout/Navbar.jsx
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { FiMenu, FiX, FiLogOut, FiUser } from "react-icons/fi";
+import { FiMenu, FiX, FiLogOut, FiUser, FiShield } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa";
 import { SITE_CONFIG, NAV_LINKS } from "@/config/constants";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -25,6 +24,8 @@ export function Navbar() {
   }, []);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  const isAdmin = user?.role === "admin";
 
   return (
     <header
@@ -73,6 +74,25 @@ export function Navbar() {
               </NavLink>
             </li>
           ))}
+
+          {/* Admin Dashboard Link — only for logged-in admins */}
+          {isAdmin && (
+            <li>
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                    isActive
+                      ? "bg-acit-orange text-white"
+                      : "bg-acit-orange/15 text-acit-orange hover:bg-acit-orange/25"
+                  }`
+                }
+              >
+                <FiShield size={12} />
+                Dashboard
+              </NavLink>
+            </li>
+          )}
         </ul>
 
         <div className="flex items-center gap-2">
@@ -93,7 +113,7 @@ export function Navbar() {
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--acit-surface)] border border-[var(--acit-border)]">
                 <FiUser size={14} className="text-acit-teal" />
                 <span className="text-sm font-medium">{user.name}</span>
-                {user.role === "admin" && (
+                {isAdmin && (
                   <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-acit-orange/20 text-acit-orange font-bold">
                     Admin
                   </span>
@@ -162,6 +182,20 @@ export function Navbar() {
                   </NavLink>
                 </motion.li>
               ))}
+              {isAdmin && (
+                <motion.li
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  <Link
+                    to="/admin"
+                    className="mt-2 flex items-center gap-2 rounded-xl px-3 py-3 font-heading text-xl font-bold bg-acit-orange/15 text-acit-orange"
+                  >
+                    <FiShield size={18} /> Admin Dashboard
+                  </Link>
+                </motion.li>
+              )}
               {!user && (
                 <>
                   <li>

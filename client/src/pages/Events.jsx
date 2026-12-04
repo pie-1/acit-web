@@ -1,120 +1,231 @@
-// src/pages/Events.jsx
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiClock, FiMapPin, FiArrowRight, FiLoader, FiAlertCircle } from 'react-icons/fi';
-import { getEvents } from '@/api/events';
-import { Card } from '@/components/ui/Card';
+import { motion } from 'framer-motion';
+import { FiPlus, FiCalendar, FiList, FiEdit2, FiTrash2, FiClock, FiMapPin, FiLoader, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { getEvents, createEvent, updateEvent, deleteEvent } from '@/api/events';
 import { Button } from '@/components/ui/Button';
-
-const STATUS_COLORS = {
-  upcoming: 'border-acit-teal text-acit-teal bg-acit-teal/10',
-  past: 'border-[var(--acit-border)] text-[var(--acit-muted)] bg-[var(--acit-bg)]',
-  live: 'border-[#D35400] text-[#D35400] bg-[#D35400]/10',
-};
+import { AdminModal } from '@/components/admin/AdminModal';
+import { useAuth } from '@/context/AuthContext';
+import { toast } from 'react-hot-toast';
 
 export function Events() {
+  const { user } = useAuth();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [view, setView] = useState('list');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [prefillDate, setPrefillDate] = useState(null);
 
-  useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        const data = await getEvents();
-        setEvents(data.data || data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
+  const canEdit = ['admin', 'member', 'president', 'event_lead'].includes(user?.role);
+
+  const fetchEvents = () => {
+    setLoading(true);
+    getEvents()
+      .then((d) => setEvents(d.data || d))
+      .catch((err) => toast.error(err.message))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => { fetchEvents(); }, []);
+
+  const openCreate = () => {
+    setEditingItem(null);
+    setPrefillDate(null);
+    setIsModalOpen(true);
+  };
+
+  const openEdit = (event) => {
+    setEditingItem(event);
+    setPrefillDate(null);
+    setIsModalOpen(true);
+  };
+
+  const openCreateOnDate = (date) => {
+    setEditingItem(null);
+    setPrefillDate(date.toISOString());
+    setIsModalOpen(true);
+  };
+
+  const handleSave = async (data) => {
+    try {
+      if (editingItem?._id) {
+        await updateEvent(editingItem._id, data);
+        toast.success('Event updated');
+      } else {
+        await createEvent(data);
+        toast.success('Event created');
       }
-    };
+      setIsModalOpen(false);
+      setEditingItem(null);
+      setPrefillDate(null);
+      fetchEvents();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Error saving event');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this event?')) return;
+    await deleteEvent(id);
+    toast.success('Deleted');
     fetchEvents();
-  }, []);
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><FiLoader className="animate-spin text-acit-teal" size={32} /></div>;
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-20">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
-        <h1 className="text-4xl md:text-5xl font-heading font-bold mb-4">
-          Our <span className="text-acit-teal">Events Hub</span>
-        </h1>
-        <p className="text-[var(--acit-muted)] max-w-2xl">
-          Workshops, hackathons, and tech talks organized by the ACME Club of IT.
-        </p>
-      </motion.div>
-
-      {loading && (
-        <div className="flex items-center justify-center py-20 text-acit-teal">
-          <FiLoader className="animate-spin mr-3" size={24} /> Loading events...
+      <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
+        <div>
+          <p className="font-mono text-sm tracking-widest text-acit-teal mb-2">// events hub</p>
+          <h1 className="text-4xl font-heading font-bold">Events</h1>
         </div>
-      )}
-
-      {error && (
-        <div className="flex items-center justify-center py-20 text-red-400 bg-red-500/10 rounded-xl border border-red-500/20">
-          <FiAlertCircle className="mr-3" size={20} /> {error}
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setView(v => v === 'list' ? 'calendar' : 'list')}>
+            {view === 'list' ? <FiCalendar /> : <FiList />} {view === 'list' ? 'Calendar' : 'List'}
+          </Button>
+          {canEdit && (
+            <Button variant="primary" size="sm" onClick={openCreate}>
+              <FiPlus /> Add Event
+            </Button>
+          )}
         </div>
-      )}
+      </div>
 
-      {!loading && !error && events.length === 0 && (
-        <div className="text-center py-20 text-[var(--acit-muted)]">
-          <p className="text-lg mb-4">No events found yet.</p>
-          <p className="text-sm">Check back soon or ask an admin to add one!</p>
-        </div>
-      )}
-
-      <div className="space-y-6">
-        <AnimatePresence>
-          {events.map((event, i) => (
-            <motion.div
-              key={event._id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-            >
-              <Card className="group hover:border-acit-teal/50 transition-colors">
-                <div className="flex flex-col md:flex-row md:items-center gap-6">
-                  <div className="flex-shrink-0 w-20 h-20 rounded-xl bg-[var(--acit-bg)] border border-[var(--acit-border)] flex flex-col items-center justify-center text-center">
-                    <span className="text-xs uppercase tracking-widest text-[var(--acit-muted)]">
-                      {new Date(event.date).toLocaleString('default', { month: 'short' })}
-                    </span>
-                    <span className="text-2xl font-bold text-acit-teal">
-                      {new Date(event.date).getDate()}
-                    </span>
-                  </div>
-
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-3 mb-2">
-                      <span className={`px-2 py-0.5 text-xs font-mono rounded border ${STATUS_COLORS[event.status] || STATUS_COLORS.upcoming}`}>
-                        {event.status.toUpperCase()}
-                      </span>
-                      <span className="text-xs font-mono text-acit-orange bg-[#D35400]/10 px-2 py-0.5 rounded">
-                        #{event.type}
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-heading font-bold mb-1 group-hover:text-acit-teal transition-colors">
-                      {event.title}
-                    </h3>
-                    <p className="text-sm text-[var(--acit-muted)] line-clamp-2 mb-3">
-                      {event.description}
-                    </p>
-                    <div className="flex flex-wrap gap-4 text-sm text-[var(--acit-muted)]">
-                      <span className="flex items-center gap-1"><FiClock size={14} /> {event.time}</span>
-                      <span className="flex items-center gap-1"><FiMapPin size={14} /> {event.location}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex-shrink-0">
-                    <a href={event.registrationLink || "#"} target="_blank" rel="noreferrer">
-                      <Button variant="outline" size="sm" className="gap-2">
-                        View Details <FiArrowRight size={14} />
-                      </Button>
-                    </a>
-                  </div>
+      {view === 'list' ? (
+        <div className="space-y-4">
+          {events.length === 0 && <p className="text-center py-20 text-[var(--acit-muted)]">No events yet.</p>}
+          {events.map(e => (
+            <motion.div key={e._id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-5 border border-[var(--acit-border)] rounded-xl bg-[var(--acit-surface)] flex justify-between items-start group">
+              <div>
+                <h3 className="font-bold text-lg">{e.title}</h3>
+                <p className="text-sm text-[var(--acit-muted)] mb-2 line-clamp-2">{e.description}</p>
+                <div className="flex flex-wrap gap-4 text-xs text-[var(--acit-muted)]">
+                  <span className="flex items-center gap-1"><FiCalendar size={12} /> {new Date(e.date).toLocaleDateString()}</span>
+                  <span className="flex items-center gap-1"><FiClock size={12} /> {e.time}</span>
+                  <span className="flex items-center gap-1"><FiMapPin size={12} /> {e.location}</span>
                 </div>
-              </Card>
+              </div>
+              {canEdit && (
+                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button onClick={() => openEdit(e)} className="p-2 text-blue-400 hover:bg-blue-400/10 rounded"><FiEdit2 /></button>
+                  <button onClick={() => handleDelete(e._id)} className="p-2 text-red-400 hover:bg-red-400/10 rounded"><FiTrash2 /></button>
+                </div>
+              )}
             </motion.div>
           ))}
-        </AnimatePresence>
-      </div>
+        </div>
+      ) : (
+        <ReactiveCalendar events={events} onCreateOnDate={openCreateOnDate} />
+      )}
+
+      <AdminModal
+        isOpen={isModalOpen}
+        onClose={() => { setIsModalOpen(false); setEditingItem(null); setPrefillDate(null); }}
+        type="event"
+        initialData={editingItem}
+        prefill={prefillDate ? { date: prefillDate } : null}
+        onSave={handleSave}
+      />
     </div>
+  );
+}
+
+function ReactiveCalendar({ events, onCreateOnDate }) {
+  const today = new Date();
+  const [currentMonth, setCurrentMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < firstDay; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    const dayEvents = events.filter(e => new Date(e.date).toDateString() === date.toDateString());
+    cells.push({ date, events: dayEvents });
+  }
+
+  const prevMonth = () => setCurrentMonth(new Date(year, month - 1, 1));
+  const nextMonth = () => setCurrentMonth(new Date(year, month + 1, 1));
+
+  const selectedEvents = selectedDate
+    ? events.filter(e => new Date(e.date).toDateString() === selectedDate.toDateString())
+    : [];
+
+  return (
+    <>
+      <div className="rounded-2xl border border-[var(--acit-border)] bg-[var(--acit-surface)] p-6">
+        <div className="flex justify-between items-center mb-6">
+          <button onClick={prevMonth} className="p-2 hover:bg-[var(--acit-bg)] rounded-lg"><FiChevronLeft /></button>
+          <h3 className="font-heading font-bold text-lg">{currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}</h3>
+          <button onClick={nextMonth} className="p-2 hover:bg-[var(--acit-bg)] rounded-lg"><FiChevronRight /></button>
+        </div>
+        <div className="grid grid-cols-7 gap-2 mb-2">
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div key={d} className="text-center text-xs font-bold text-[var(--acit-muted)] uppercase py-2">{d}</div>)}
+        </div>
+        <div className="grid grid-cols-7 gap-2">
+          {cells.map((cell, i) => {
+            if (!cell) return <div key={i} />;
+            const isToday = cell.date.toDateString() === today.toDateString();
+            const hasEvents = cell.events.length > 0;
+            return (
+              <button
+                key={i}
+                onClick={() => setSelectedDate(cell.date)}
+                className={`aspect-square rounded-lg border p-1 text-left transition-all hover:border-acit-teal/60 ${
+                  isToday ? 'border-acit-teal bg-acit-teal/10' : 'border-[var(--acit-border)]'
+                } ${hasEvents ? 'hover:bg-acit-teal/5' : ''}`}
+              >
+                <div className={`text-xs font-medium ${isToday ? 'text-acit-teal' : 'text-[var(--acit-muted)]'}`}>{cell.date.getDate()}</div>
+                {hasEvents && (
+                  <div className="mt-1 space-y-0.5">
+                    <div className="text-[9px] truncate px-1 rounded bg-acit-teal/20 text-acit-teal font-medium">
+                      {cell.events.length} event{cell.events.length > 1 ? 's' : ''}
+                    </div>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {selectedDate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedDate(null)}>
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} onClick={(e) => e.stopPropagation()} className="bg-[var(--acit-surface)] rounded-2xl border border-[var(--acit-border)] max-w-md w-full p-6">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <h3 className="font-heading font-bold text-xl">{selectedDate.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+                <p className="text-sm text-[var(--acit-muted)]">{selectedEvents.length} event{selectedEvents.length !== 1 ? 's' : ''}</p>
+              </div>
+              <button onClick={() => setSelectedDate(null)} className="text-[var(--acit-muted)] hover:text-red-400 text-xl">✕</button>
+            </div>
+            {selectedEvents.length === 0 ? (
+              <div className="text-center py-6 text-[var(--acit-muted)]">
+                <p className="mb-4">Nothing scheduled.</p>
+                {onCreateOnDate && (
+                  <Button variant="outline" size="sm" onClick={() => { setSelectedDate(null); onCreateOnDate(selectedDate); }}>
+                    <FiPlus /> Add event on this day
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {selectedEvents.map((e) => (
+                  <div key={e._id} className="p-3 rounded-lg bg-[var(--acit-bg)] border border-[var(--acit-border)]">
+                    <h4 className="font-bold text-sm">{e.title}</h4>
+                    <p className="text-xs text-[var(--acit-muted)] mt-1">{e.time} · {e.location}</p>
+                    {e.description && <p className="text-xs text-[var(--acit-muted)] mt-2 line-clamp-2">{e.description}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        </div>
+      )}
+    </>
   );
 }

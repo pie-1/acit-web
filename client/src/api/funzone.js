@@ -1,17 +1,9 @@
-// src/api/funzone.js
 import api from './client';
-
-export const getMemes = async () => {
-  const { data } = await api.get('/memes');
-  return data;
-};
-
-export const toggleMemeUpvote = async (id) => {
-  const { data } = await api.post(`/memes/${id}/upvote`);
-  return data;
-};
-
-export const getGames = async (params = {}) => {
-  const { data } = await api.get('/games', { params });
-  return data;
-};
+export const getMemes = async () => (await api.get('/memes')).data;
+export const createMeme = async (data) => (await api.post('/memes', data)).data;
+export const toggleMemeUpvote = async (id) => (await api.post(`/memes/${id}/upvote`)).data;
+export const deleteMeme = async (id) => (await api.delete(`/memes/${id}`)).data;
+export const getGames = async (params = {}) => (await api.get('/games', { params })).data;
+export const createGame = async (data) => (await api.post('/games', data)).data;
+export const updateGame = async (id, data) => (await api.put(`/games/${id}`, data)).data;
+export const deleteGame = async (id) => (await api.delete(`/games/${id}`)).data;

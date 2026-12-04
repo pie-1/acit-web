@@ -1,8 +1,7 @@
-// src/components/home/Hero.jsx
 import { useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { FiArrowRight } from "react-icons/fi";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { FiArrowRight, FiArrowDown } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 import { SITE_CONFIG } from "@/config/constants";
 import HeroField from "./HeroField";
@@ -63,13 +62,17 @@ export function Hero({ joinHref = "/join", eventsHref = "/events" }) {
   const reduce = useReducedMotion();
   const words = SITE_CONFIG.fullName.split(" ");
 
-  // Ambient mouse glow
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 100, damping: 30 });
   const sy = useSpring(my, { stiffness: 100, damping: 30 });
   const glowX = useTransform(sx, (v) => v - 250);
   const glowY = useTransform(sy, (v) => v - 250);
+
+  const secRef = useRef(null);
+  const { scrollYProgress: out } = useScroll({ target: secRef, offset: ["start start", "end start"] });
+  const driftY = useTransform(out, [0, 1], [0, reduce ? 0 : -90]);
+  const driftO = useTransform(out, [0, 0.7], [1, reduce ? 1 : 0]);
 
   const onMove = (e) => {
     if (reduce) return;
@@ -78,10 +81,9 @@ export function Hero({ joinHref = "/join", eventsHref = "/events" }) {
   };
 
   return (
-    <section onPointerMove={onMove} className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
+    <section ref={secRef} onPointerMove={onMove} className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
       <HeroField className="absolute inset-0 -z-20 h-full w-full" />
       
-      {/* Ambient glow that follows mouse */}
       <motion.div
         aria-hidden
         style={{ x: glowX, y: glowY }}
@@ -89,7 +91,7 @@ export function Hero({ joinHref = "/join", eventsHref = "/events" }) {
       />
       <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(ellipse 55% 60% at 28% 50%, var(--acit-bg) 20%, transparent 75%)", opacity: 0.85 }} />
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-14 px-6 pb-16 pt-28 lg:grid-cols-[1.1fr_0.9fr]">
+      <motion.div style={{ y: driftY, opacity: driftO }} className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-14 px-6 pb-16 pt-28 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="max-w-2xl">
           <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mb-6 font-mono text-sm tracking-widest text-acit-teal">
             {"// build · break · learn · repeat"}
@@ -141,7 +143,12 @@ export function Hero({ joinHref = "/join", eventsHref = "/events" }) {
         <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 1, delay: 0.45, ease: EASE }} className="relative mx-auto w-full max-w-xl">
           <Terminal reduce={reduce} />
         </motion.div>
-      </div>
+      </motion.div>
+
+      <motion.a href="#story" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="absolute bottom-20 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--acit-muted)] transition-colors hover:text-acit-teal md:flex">
+        the story starts here
+        <motion.span animate={reduce ? undefined : { y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}><FiArrowDown /></motion.span>
+      </motion.a>
 
       <Ticker />
     </section>

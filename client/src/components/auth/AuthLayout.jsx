@@ -1,4 +1,3 @@
-// src/components/auth/AuthLayout.jsx
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -23,7 +22,6 @@ export function AuthLayout({ children, mode = 'login' }) {
 
   return (
     <div className="min-h-screen bg-[var(--acit-bg)] text-[var(--acit-text)] grid lg:grid-cols-2">
-      {/* Left — Form */}
       <main className="relative flex flex-col px-6 py-8 md:px-12 lg:px-16">
         <div className="flex items-center justify-between mb-10">
           <Link to="/" className="flex items-center gap-2.5 font-heading text-lg font-bold">
@@ -62,7 +60,6 @@ export function AuthLayout({ children, mode = 'login' }) {
         </p>
       </main>
 
-      {/* Right — Rotating images */}
       <aside className="relative hidden lg:block overflow-hidden bg-[#0A0E14]">
         <AnimatePresence mode="wait">
           <motion.img
@@ -78,8 +75,6 @@ export function AuthLayout({ children, mode = 'login' }) {
         </AnimatePresence>
 
         <div className="absolute inset-0 bg-gradient-to-br from-[#0A0E14]/70 via-[#0A0E14]/30 to-[#0A0E14]/90" />
-
-        {/* Overlay content */}
         <div className="absolute inset-0 flex flex-col justify-end p-12 text-white">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -97,7 +92,6 @@ export function AuthLayout({ children, mode = 'login' }) {
             </p>
           </motion.div>
 
-          {/* Dots indicator */}
           <div className="flex gap-2 mt-8">
             {ROTATING_IMAGES.map((_, i) => (
               <button

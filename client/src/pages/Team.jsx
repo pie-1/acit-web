@@ -1,113 +1,103 @@
 // src/pages/Team.jsx
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiLoader, FiAlertCircle, FiUsers } from 'react-icons/fi';
-import { getTeamMembers } from '@/api/team';
+import { motion } from 'framer-motion';
+import { FiLoader, FiPlus, FiEdit2, FiTrash2, FiUsers } from 'react-icons/fi';
+import { getTeamMembers, createTeamMember, updateTeamMember, deleteTeamMember } from '@/api/team';
 import { TeamCard } from '@/components/team/TeamCard';
-
-const EASE = [0.22, 1, 0.36, 1];
+import { Button } from '@/components/ui/Button';
+import { AdminModal } from '@/components/admin/AdminModal';
+import { useAuth } from '@/context/AuthContext';
+import { toast } from 'react-hot-toast';
 
 export function Team() {
+  const { user } = useAuth();
   const [type, setType] = useState('current');
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
 
-  useEffect(() => {
-    let cancelled = false;
+  const canEdit = user?.role === 'admin';
+
+  const fetchMembers = () => {
     setLoading(true);
-    setError(null);
-
     getTeamMembers(type)
-      .then((data) => {
-        if (cancelled) return;
-        setMembers(data.data || data);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err.message);
-      })
-      .finally(() => {
-        if (cancelled) return;
-        setLoading(false);
-      });
+      .then((data) => setMembers(data.data || data))
+      .catch((err) => toast.error(err.message))
+      .finally(() => setLoading(false));
+  };
 
-    return () => { cancelled = true; };
-  }, [type]);
+  useEffect(() => { fetchMembers(); }, [type]);
+
+  const handleSave = async (data) => {
+    try {
+      const payload = { ...data, type };
+      if (editingItem) await updateTeamMember(editingItem._id, payload);
+      else await createTeamMember(payload);
+      toast.success(editingItem ? 'Updated' : 'Created');
+      setIsModalOpen(false);
+      fetchMembers();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Error saving');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this member?')) return;
+    await deleteTeamMember(id);
+    toast.success('Deleted');
+    fetchMembers();
+  };
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-20">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="text-center mb-12">
-        <p className="font-mono text-sm tracking-widest text-acit-teal mb-3">// the humans behind the code</p>
-        <h1 className="text-4xl md:text-5xl font-heading font-bold mb-4">
-          Meet the <span className="text-acit-teal">Team</span>
-        </h1>
-        <p className="text-[var(--acit-muted)] max-w-2xl mx-auto">
-          The people building ACIT — one commit, one event, one idea at a time.
-        </p>
-      </motion.div>
+      <div className="flex justify-between items-center mb-10">
+        <div>
+          <p className="font-mono text-sm tracking-widest text-acit-teal mb-2">// the humans</p>
+          <h1 className="text-4xl font-heading font-bold">Meet the Team</h1>
+        </div>
+        {canEdit && (
+          <Button variant="primary" onClick={() => { setEditingItem(null); setIsModalOpen(true); }}>
+            <FiPlus /> Add Member
+          </Button>
+        )}
+      </div>
 
-      {/* Toggle */}
-      <div className="flex justify-center mb-12">
+      <div className="flex justify-center mb-10">
         <div className="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--acit-border)] bg-[var(--acit-surface)]">
           {['current', 'legacy'].map((t) => (
-            <button
-              key={t}
-              onClick={() => setType(t)}
-              className={`relative px-6 py-2 rounded-full text-sm font-medium transition-colors ${
-                type === t ? 'text-white' : 'text-[var(--acit-muted)] hover:text-[var(--acit-text)]'
-              }`}
-            >
-              {type === t && (
-                <motion.span
-                  layoutId="team-toggle"
-                  className="absolute inset-0 rounded-full bg-acit-teal shadow-lg shadow-acit-teal/30"
-                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                />
-              )}
-              <span className="relative capitalize">{t === 'current' ? 'Current' : 'Legacy'}</span>
+            <button key={t} onClick={() => setType(t)} className={`relative px-6 py-2 rounded-full text-sm font-medium transition-colors ${type === t ? 'text-white' : 'text-[var(--acit-muted)] hover:text-[var(--acit-text)]'}`}>
+              {type === t && <motion.span layoutId="team-toggle" className="absolute inset-0 rounded-full bg-acit-teal" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+              <span className="relative capitalize">{t}</span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Content */}
-      {loading && (
-        <div className="flex items-center justify-center py-20 text-acit-teal">
-          <FiLoader className="animate-spin mr-3" size={24} /> Loading team...
-        </div>
-      )}
-
-      {error && (
-        <div className="flex items-center justify-center py-20 text-red-400 bg-red-500/10 rounded-xl border border-red-500/20">
-          <FiAlertCircle className="mr-3" size={20} /> {error}
-        </div>
-      )}
-
-      {!loading && !error && members.length === 0 && (
+      {loading ? (
+        <div className="flex justify-center py-20"><FiLoader className="animate-spin text-acit-teal" size={32} /></div>
+      ) : members.length === 0 ? (
         <div className="text-center py-20 text-[var(--acit-muted)]">
           <FiUsers size={48} className="mx-auto mb-4 opacity-30" />
-          <p className="text-lg mb-2">No {type} members yet.</p>
-          <p className="text-sm">Check back soon.</p>
+          <p>No {type} members yet.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          {members.map((m, i) => (
+            <div key={m._id} className="relative group">
+              <TeamCard member={m} index={i} />
+              {canEdit && (
+                <div className="absolute top-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                  <button onClick={() => { setEditingItem(m); setIsModalOpen(true); }} className="p-1.5 rounded bg-black/60 text-blue-400 hover:bg-blue-500/30"><FiEdit2 size={14} /></button>
+                  <button onClick={() => handleDelete(m._id)} className="p-1.5 rounded bg-black/60 text-red-400 hover:bg-red-500/30"><FiTrash2 size={14} /></button>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       )}
 
-      <AnimatePresence mode="wait">
-        {!loading && !error && members.length > 0 && (
-          <motion.div
-            key={type}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"
-          >
-            {members.map((m, i) => (
-              <TeamCard key={m._id} member={m} index={i} />
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <AdminModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} type="team" initialData={editingItem} onSave={handleSave} />
     </div>
   );
 }
