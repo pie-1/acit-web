@@ -1,149 +1,170 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, animate, useMotionValue, useMotionTemplate, useReducedMotion, useTransform } from "framer-motion";
+import { SITE_CONFIG } from "@/config/constants";
 
-import { motion, useMotionValue, animate } from "framer-motion";
-import { useEffect, useState } from "react";
+const KEY = "acit-booted";
+const PAPER = "#F3F3F1";
+const INK = "#292925";
+const MUTED = "#77776E";
+const TEAL = "#0F8A85";
+const ORANGE = "#D35400";
+const TICKS = [{ word: "build", at: 25 }, { word: "break", at: 50 }, { word: "learn", at: 75 }, { word: "repeat", at: 100 }];
 
-export function Loader({ onComplete }) {
-  const [display, setDisplay] = useState(0);
-  const count = useMotionValue(0);
+// the torn edge: x offsets (in %) from the centre line, one per 5% of height. Both halves use the same list.
+// a seeded wobble, so the edge looks torn but is the same on every load
+const edge = (() => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+  let drift = 0;
+  return Array.from({ length: 49 }, (_, i) => {
+    drift += rnd() * 0.5;
+    drift *= 0.85;
+    const j = i === 0 || i === 48 ? 0 : drift + rnd() * 1.6;
+    return [50 + j, i * (100 / 48)];
+  });
+})();
+const LEFT_CLIP = `polygon(0% 0%, ${edge.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(", ")}, 0% 100%)`;
+const RIGHT_CLIP = `polygon(100% 0%, ${edge.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(", ")}, 100% 100%)`;
+const EDGE_PATH = "M" + edge.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L");
 
-  useEffect(() => {
-    const controls = animate(count, 100, {
-      duration: 3,
-      ease: [0.65, 0, 0.35, 1],
-      onUpdate: (value) => setDisplay(Math.round(value)),
-      onComplete: () => {
-        const timeout = setTimeout(() => onComplete?.(), 500);
-        return () => clearTimeout(timeout);
-      },
-    });
+// fine paper grain, drawn by the browser
+const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .33  0 0 0 0 .28  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>"
+)}")`;
 
-    return () => controls.stop();
-  }, [count, onComplete]);
+function seenBefore() {
+  try { return sessionStorage.getItem(KEY) === "1"; } catch { return false; }
+}
 
+// one half of the sheet. Both halves are the same full-size paper, clipped along the torn edge.
+function Flap({ side, tearing, reduce }) {
+  const left = side === "left";
   return (
     <motion.div
-      initial={{ opacity: 1 }}
-      exit={{
-        opacity: 0,
-        scale: 1.02,
-        transition: { duration: 0.8, ease: "easeInOut" },
-      }}
-      className="fixed inset-0 z-[999] flex items-center justify-center overflow-hidden bg-[#F3F3F1] text-[#292925]"
+      aria-hidden
+      className="absolute inset-0 z-10"
+      style={{ transformOrigin: left ? "0% 100%" : "100% 100%", filter: tearing ? "drop-shadow(0 0 16px rgba(0,0,0,.28))" : "none" }}
+      animate={tearing ? { x: left ? "-62%" : "62%", rotate: left ? -7 : 7, opacity: reduce ? 0 : 1 } : { x: 0, rotate: 0 }}
+      transition={{ duration: reduce ? 0.3 : 1.25, ease: [0.76, 0, 0.24, 1], delay: left ? 0 : 0.07 }}
     >
-      <div className="absolute inset-0 opacity-[0.22] mix-blend-multiply bg-[url('https://www.transparenttextures.com/patterns/crushed-paper.png')]" />
-
-      <div className="absolute inset-6 border border-black/[0.08] pointer-events-none" />
-
-      <div className="absolute top-10 left-10 text-[10px] tracking-[0.3em] uppercase font-medium">
-        Portfolio / 2026
+      <div className="absolute inset-0" style={{ clipPath: left ? LEFT_CLIP : RIGHT_CLIP, background: PAPER }}>
+        <div className="absolute inset-0 opacity-[0.55] mix-blend-multiply" style={{ backgroundImage: GRAIN }} />
+        {/* faint dot grid, the same dots as the hero background */}
+        <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: `radial-gradient(${INK} 1px, transparent 1px)`, backgroundSize: "34px 34px" }} />
+        {/* old fold creases */}
+        <div className="absolute inset-y-0 left-1/4 w-px bg-black/[0.05]" />
+        <div className="absolute inset-y-0 left-3/4 w-px bg-black/[0.05]" />
+        <div className="absolute inset-x-0 top-1/2 h-px bg-black/[0.05]" />
+        {/* paper darkens a little toward the tear */}
+        <div className="absolute inset-0" style={{ background: `linear-gradient(${left ? "90deg" : "270deg"}, transparent 70%, rgba(0,0,0,.07))` }} />
       </div>
+    </motion.div>
+  );
+}
 
-      <div className="absolute top-10 right-10 text-[10px] tracking-[0.3em] uppercase">
-        Creative Developer
-      </div>
+export function Loader({ onComplete, once = true }) {
+  const reduce = useReducedMotion();
+  const skipNow = once && seenBefore();
+  const progress = useMotionValue(0);
+  const reveal = useMotionTemplate`inset(0 0 ${useTransform(progress, [0, 100], [100, 0])}% 0)`;
+  const bar = useMotionTemplate`${progress}%`;
+  const [p, setP] = useState(0);
+  const [tearing, setTearing] = useState(false);
+  const fired = useRef(false);
+  const tore = useRef(false);
 
-      <motion.div
-        initial={{ x: 0, rotate: 0 }}
-        animate={{ x: "-105%", rotate: -4 }}
-        transition={{
-          duration: 1.4,
-          delay: 3,
-          ease: [0.76, 0, 0.24, 1],
-        }}
-        className="absolute inset-y-0 left-0 z-20 w-1/2 bg-[#F3F3F1] border-r border-dashed border-black/30 shadow-[12px_0_30px_rgba(0,0,0,0.08)]"
-      >
-        <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/crushed-paper.png')]" />
-      </motion.div>
+  const finish = () => {
+    if (fired.current) return;
+    fired.current = true;
+    try { sessionStorage.setItem(KEY, "1"); } catch { /* storage can be blocked, that is fine */ }
+    onComplete?.();
+  };
+  const tear = () => {
+    if (tore.current) return;
+    tore.current = true;
+    setTearing(true);
+    setTimeout(finish, reduce ? 350 : 1450);
+  };
 
-      <motion.div
-        initial={{ x: 0, rotate: 0 }}
-        animate={{ x: "105%", rotate: 4 }}
-        transition={{
-          duration: 1.4,
-          delay: 3,
-          ease: [0.76, 0, 0.24, 1],
-        }}
-        className="absolute inset-y-0 right-0 z-20 w-1/2 bg-[#F3F3F1] border-l border-dashed border-black/30 shadow-[-12px_0_30px_rgba(0,0,0,0.08)]"
-      >
-        <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/crushed-paper.png')]" />
-      </motion.div>
-      <div className="relative z-30 flex flex-col items-center">
+  useEffect(() => {
+    if (skipNow) { finish(); return; }
+    const controls = animate(progress, 100, {
+      duration: reduce ? 0.5 : 2.6,
+      ease: [0.65, 0, 0.35, 1],
+      onUpdate: (v) => setP(Math.round(v)),
+      onComplete: () => setTimeout(tear, reduce ? 100 : 450),
+    });
+    const skip = () => { if (tore.current) return; controls.stop(); progress.set(100); setP(100); setTimeout(tear, 250); };
+    window.addEventListener("keydown", skip);
+    window.addEventListener("pointerdown", skip);
+    return () => { controls.stop(); window.removeEventListener("keydown", skip); window.removeEventListener("pointerdown", skip); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-        <svg
-          className="absolute -top-40 left-1/2 -translate-x-1/2 w-40 h-[500px] pointer-events-none"
-          viewBox="0 0 100 500"
-          fill="none"
-        >
-          <motion.path
-            d="M50 0 L30 50 L70 100 L35 150 L65 200 L40 250 L70 300 L30 350 L65 400 L50 450 L50 500"
-            stroke="#393933"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="4 5"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.55 }}
-            transition={{ duration: 3, ease: "easeInOut" }}
-          />
-        </svg>
+  if (skipNow) return null;
 
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="relative flex h-32 w-32 items-center justify-center rounded-full border border-dashed border-[#77776E] bg-[#F3F3F1] shadow-[inset_0_2px_8px_rgba(0,0,0,0.06)]"
-        >
-          <span className="font-heading text-4xl font-semibold tracking-tighter tabular-nums">
-            {display}
-            <span className="text-lg ml-0.5">%</span>
-          </span>
+  return (
+    <motion.div role="status" aria-label="Loading ACIT" exit={{ opacity: 0, transition: { duration: 0.15 } }} className="fixed inset-0 z-[999] overflow-hidden" style={{ color: INK }}>
+      <Flap side="left" tearing={tearing} reduce={reduce} />
+      <Flap side="right" tearing={tearing} reduce={reduce} />
 
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{
-              duration: 12,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            className="absolute -inset-2 rounded-full border border-transparent border-t-[#393933]/50 border-b-[#393933]/20"
-          />
-        </motion.div>
+      {/* everything printed on the sheet fades just before the tear */}
+      <motion.div className="absolute inset-0 z-20" animate={{ opacity: tearing ? 0 : 1 }} transition={{ duration: 0.25 }}>
+        {/* the dotted perforation along the torn edge: it is drawn top to bottom as loading progresses */}
+        <motion.svg aria-hidden className="absolute inset-0 h-full w-full" style={{ clipPath: reveal }} viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+          <path d={EDGE_PATH} stroke="#393933" strokeOpacity="0.6" strokeWidth="1.4" strokeDasharray="3 6" vectorEffect="non-scaling-stroke" />
+        </motion.svg>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.8 }}
-          className="mt-12 text-center"
-        >
-          <p className="text-[10px] tracking-[0.45em] uppercase text-[#77776E] mb-3">
-            Preparing the experience
-          </p>
+        {/* corner notes, like a printed form */}
+        <div className="absolute inset-6 hidden border sm:block" style={{ borderColor: "rgba(0,0,0,.08)" }} />
+        <p className="absolute left-8 top-8 text-[10px] font-medium uppercase tracking-[0.3em] sm:left-10 sm:top-10">ACIT / boot sheet 01</p>
+        <p className="absolute right-8 top-8 hidden text-right text-[10px] uppercase tracking-[0.3em] sm:right-10 sm:top-10 sm:block">{SITE_CONFIG.fullName}</p>
+        <p className="absolute bottom-8 left-8 text-[9px] uppercase tracking-[0.25em] sm:bottom-10 sm:left-10" style={{ color: MUTED }}>{SITE_CONFIG.tagline}</p>
+        <p className="absolute bottom-8 right-8 hidden text-[9px] uppercase tracking-[0.25em] sm:bottom-10 sm:right-10 sm:block" style={{ color: MUTED }}>tear along the dotted line</p>
 
-          <h1 className="font-heading text-xl sm:text-2xl font-medium tracking-tight">
-            Something creative is unfolding.
-          </h1>
-        </motion.div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="relative flex flex-col items-center">
+            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: "easeOut" }} className="relative flex h-28 w-28 items-center justify-center rounded-full border border-dashed sm:h-32 sm:w-32" style={{ borderColor: MUTED, background: PAPER, boxShadow: "inset 0 2px 8px rgba(0,0,0,.06)" }}>
+              <span className="font-heading text-3xl font-semibold tabular-nums tracking-tighter sm:text-4xl">{p}<span className="ml-0.5 text-lg">%</span></span>
+              <motion.div aria-hidden animate={reduce ? undefined : { rotate: 360 }} transition={{ duration: 12, repeat: Infinity, ease: "linear" }} className="absolute -inset-2 rounded-full border border-transparent" style={{ borderTopColor: "rgba(57,57,51,.5)", borderBottomColor: "rgba(57,57,51,.2)" }} />
+              {/* the rubber stamp */}
+              <motion.div initial={{ opacity: 0, scale: 1.8, rotate: -4 }} animate={p >= 60 ? { opacity: 1, scale: 1, rotate: -12 } : {}} transition={{ type: "spring", stiffness: 420, damping: 16 }} className="absolute -right-28 -top-6 hidden whitespace-nowrap rounded-sm border-2 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.18em] sm:block" style={{ color: ORANGE, borderColor: ORANGE, opacity: 0.85 }}>
+                ACIT · est. 2022
+              </motion.div>
+            </motion.div>
 
-        <div className="mt-9 w-48 sm:w-64 h-[2px] bg-black/10 overflow-hidden">
-          <motion.div
-            className="h-full bg-[#393933]"
-            style={{ width: `${display}%` }}
-          />
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.8 }} className="mt-10 text-center">
+              <p className="mb-3 text-[10px] uppercase tracking-[0.45em]" style={{ color: MUTED }}>Preparing the club</p>
+              <h1 className="font-heading text-xl font-medium tracking-tight sm:text-2xl">Something good is being built.</h1>
+            </motion.div>
+
+            {/* four things ticked off in pen */}
+            <ul className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 font-mono text-[12px]">
+              {TICKS.map((t) => {
+                const on = p >= t.at;
+                return (
+                  <li key={t.word} className="flex items-center gap-2" style={{ color: on ? INK : MUTED, transition: "color .3s" }}>
+                    <span className="relative inline-block h-3.5 w-3.5 rounded-[3px] border" style={{ borderColor: on ? TEAL : MUTED }}>
+                      <svg viewBox="0 0 18 16" className="absolute -left-0.5 -top-1.5 h-4 w-4" fill="none" aria-hidden>
+                        <motion.path d="M2 8 L7 13 L16 2" stroke={TEAL} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 0.35, ease: "easeOut" }} />
+                      </svg>
+                    </span>
+                    {t.word}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-8 h-[2px] w-48 overflow-hidden sm:w-64" style={{ background: "rgba(0,0,0,.1)" }}>
+              <motion.div className="h-full" style={{ width: bar, background: "#393933" }} />
+            </div>
+            <div className="mt-3 flex w-48 justify-between text-[9px] uppercase tracking-[0.2em] sm:w-64" style={{ color: MUTED }}>
+              <span>press any key to skip</span>
+              <span className="tabular-nums">{p}%</span>
+            </div>
+          </div>
         </div>
-
-        <div className="mt-3 flex w-48 sm:w-64 justify-between text-[9px] tracking-[0.2em] uppercase text-[#77776E]">
-          <span>Loading</span>
-          <span>100%</span>
-        </div>
-      </div>
-
-      <div className="absolute bottom-10 left-10 text-[9px] tracking-[0.25em] uppercase text-[#77776E]">
-        Designed with intention
-      </div>
-
-      <div className="absolute bottom-10 right-10 text-[9px] tracking-[0.25em] uppercase text-[#77776E]">
-        Please wait...
-      </div>
+      </motion.div>
     </motion.div>
   );
 }
