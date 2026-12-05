@@ -25,7 +25,7 @@ export function AdminModal({ isOpen, onClose, type, initialData, prefill, onSave
   const getDefaults = (t) => {
     switch (t) {
       case 'event': return { type: 'Workshop', status: 'upcoming' };
-      case 'team': return { type: 'current', order: 0, semester: '', description: '' };
+      case 'team': return { type: 'current', hierarchyOrder: 100, semester: '', description: '', position: 'Executive Member' };
       case 'meeting': return { type: 'meeting_note', isPublic: true };
       case 'project': return { techStack: [] };
       case 'game': return { category: 'Party' };
@@ -104,6 +104,44 @@ export function AdminModal({ isOpen, onClose, type, initialData, prefill, onSave
         );
 
       case 'team':
+        return (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className={LABEL}>Full Name</label><input name="name" value={formData.name || ''} onChange={handleChange} className={INPUT} required /></div>
+              <div>
+                <label className={LABEL}>Position</label>
+                <select name="position" value={formData.position || 'Executive Member'} onChange={handleChange} className={INPUT} required>
+                  <option value="President">President</option>
+                  <option value="Vice-President">Vice-President</option>
+                  <option value="Secretary">Secretary</option>
+                  <option value="Joint Secretary">Joint Secretary</option>
+                  <option value="Treasurer">Treasurer</option>
+                  <option value="Executive Member">Executive Member</option>
+                  <option value="Research Lead">Research Lead</option>
+                  <option value="Event Lead">Event Lead</option>
+                  <option value="Marketing Lead">Marketing Lead</option>
+                  <option value="Webmaster Lead">Webmaster Lead</option>
+                  <option value="Finance Lead">Finance Lead</option>
+                  <option value="Chair Member">Chair Member</option>
+                  <option value="General Member">General Member</option>
+                </select>
+              </div>
+            </div>
+            {renderImageUpload('Profile Photo')}
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className={LABEL}>Semester</label><input name="semester" placeholder="5th Semester" value={formData.semester || ''} onChange={handleChange} className={INPUT} /></div>
+              <div><label className={LABEL}>Display Order</label><input type="number" name="hierarchyOrder" value={formData.hierarchyOrder || 100} onChange={handleChange} className={INPUT} /></div>
+            </div>
+            <div><label className={LABEL}>Short Bio</label><textarea name="description" rows={2} value={formData.description || ''} onChange={handleChange} className={INPUT} /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className={LABEL}>Facebook</label><input value={formData.socials?.facebook || ''} onChange={(e) => setFormData(f => ({ ...f, socials: { ...f.socials, facebook: e.target.value } }))} className={INPUT} /></div>
+              <div><label className={LABEL}>LinkedIn</label><input value={formData.socials?.linkedin || ''} onChange={(e) => setFormData(f => ({ ...f, socials: { ...f.socials, linkedin: e.target.value } }))} className={INPUT} /></div>
+              <div><label className={LABEL}>Instagram</label><input value={formData.socials?.instagram || ''} onChange={(e) => setFormData(f => ({ ...f, socials: { ...f.socials, instagram: e.target.value } }))} className={INPUT} /></div>
+              <div><label className={LABEL}>TikTok</label><input value={formData.socials?.tiktok || ''} onChange={(e) => setFormData(f => ({ ...f, socials: { ...f.socials, tiktok: e.target.value } }))} className={INPUT} /></div>
+            </div>
+            <div><label className={LABEL}>Type</label><select name="type" value={formData.type || 'current'} onChange={handleChange} className={INPUT}><option value="current">Current</option><option value="legacy">Legacy</option></select></div>
+          </>
+        );
         return (
           <>
             <div className="grid grid-cols-2 gap-3">

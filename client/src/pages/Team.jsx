@@ -1,9 +1,9 @@
-// src/pages/Team.jsx
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiLoader, FiPlus, FiEdit2, FiTrash2, FiUsers } from 'react-icons/fi';
 import { getTeamMembers, createTeamMember, updateTeamMember, deleteTeamMember } from '@/api/team';
 import { TeamCard } from '@/components/team/TeamCard';
+import { TeamProfileModal } from '@/components/team/TeamProfileModal';
 import { Button } from '@/components/ui/Button';
 import { AdminModal } from '@/components/admin/AdminModal';
 import { useAuth } from '@/context/AuthContext';
@@ -16,6 +16,7 @@ export function Team() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [viewingMember, setViewingMember] = useState(null);
 
   const canEdit = user?.role === 'admin';
 
@@ -29,13 +30,17 @@ export function Team() {
 
   useEffect(() => { fetchMembers(); }, [type]);
 
+  const openCreate = () => { setEditingItem(null); setIsModalOpen(true); };
+  const openEdit = (member) => { setEditingItem(member); setIsModalOpen(true); };
+
   const handleSave = async (data) => {
     try {
       const payload = { ...data, type };
-      if (editingItem) await updateTeamMember(editingItem._id, payload);
+      if (editingItem?._id) await updateTeamMember(editingItem._id, payload);
       else await createTeamMember(payload);
       toast.success(editingItem ? 'Updated' : 'Created');
       setIsModalOpen(false);
+      setEditingItem(null);
       fetchMembers();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Error saving');
@@ -57,7 +62,7 @@ export function Team() {
           <h1 className="text-4xl font-heading font-bold">Meet the Team</h1>
         </div>
         {canEdit && (
-          <Button variant="primary" onClick={() => { setEditingItem(null); setIsModalOpen(true); }}>
+          <Button variant="primary" onClick={openCreate}>
             <FiPlus /> Add Member
           </Button>
         )}
@@ -66,7 +71,11 @@ export function Team() {
       <div className="flex justify-center mb-10">
         <div className="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--acit-border)] bg-[var(--acit-surface)]">
           {['current', 'legacy'].map((t) => (
-            <button key={t} onClick={() => setType(t)} className={`relative px-6 py-2 rounded-full text-sm font-medium transition-colors ${type === t ? 'text-white' : 'text-[var(--acit-muted)] hover:text-[var(--acit-text)]'}`}>
+            <button
+              key={t}
+              onClick={() => setType(t)}
+              className={`relative px-6 py-2 rounded-full text-sm font-medium transition-colors ${type === t ? 'text-white' : 'text-[var(--acit-muted)] hover:text-[var(--acit-text)]'}`}
+            >
               {type === t && <motion.span layoutId="team-toggle" className="absolute inset-0 rounded-full bg-acit-teal" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
               <span className="relative capitalize">{t}</span>
             </button>
@@ -85,11 +94,21 @@ export function Team() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
           {members.map((m, i) => (
             <div key={m._id} className="relative group">
-              <TeamCard member={m} index={i} />
+              <TeamCard member={m} index={i} onClick={setViewingMember} />
               {canEdit && (
                 <div className="absolute top-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                  <button onClick={() => { setEditingItem(m); setIsModalOpen(true); }} className="p-1.5 rounded bg-black/60 text-blue-400 hover:bg-blue-500/30"><FiEdit2 size={14} /></button>
-                  <button onClick={() => handleDelete(m._id)} className="p-1.5 rounded bg-black/60 text-red-400 hover:bg-red-500/30"><FiTrash2 size={14} /></button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); openEdit(m); }}
+                    className="p-1.5 rounded bg-black/60 text-blue-400 hover:bg-blue-500/30"
+                  >
+                    <FiEdit2 size={14} />
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleDelete(m._id); }}
+                    className="p-1.5 rounded bg-black/60 text-red-400 hover:bg-red-500/30"
+                  >
+                    <FiTrash2 size={14} />
+                  </button>
                 </div>
               )}
             </div>
@@ -97,7 +116,19 @@ export function Team() {
         </div>
       )}
 
-      <AdminModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} type="team" initialData={editingItem} onSave={handleSave} />
+      <AdminModal
+        isOpen={isModalOpen}
+        onClose={() => { setIsModalOpen(false); setEditingItem(null); }}
+        type="team"
+        initialData={editingItem}
+        onSave={handleSave}
+      />
+
+      <TeamProfileModal
+        member={viewingMember}
+        isOpen={!!viewingMember}
+        onClose={() => setViewingMember(null)}
+      />
     </div>
   );
 }

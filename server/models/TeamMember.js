@@ -1,4 +1,3 @@
-// server/models/TeamMember.js
 const mongoose = require('mongoose');
 
 const teamMemberSchema = new mongoose.Schema(
@@ -6,8 +5,8 @@ const teamMemberSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     position: { type: String, required: true, trim: true },
     imageUrl: { type: String, required: true },
-    semester: { type: String, default: '' },         
-    description: { type: String, default: '' },      
+    semester: { type: String, default: '' },
+    description: { type: String, default: '' },
     socials: {
       instagram: { type: String, default: '' },
       facebook: { type: String, default: '' },
@@ -15,7 +14,7 @@ const teamMemberSchema = new mongoose.Schema(
       tiktok: { type: String, default: '' },
     },
     type: { type: String, enum: ['current', 'legacy'], default: 'current' },
-    order: { type: Number, default: 0 },
+    hierarchyOrder: { type: Number, default: 100 },
   },
   { timestamps: true }
 );

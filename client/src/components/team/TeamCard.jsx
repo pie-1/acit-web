@@ -1,11 +1,10 @@
-// src/components/team/TeamCard.jsx
 import { useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { FaInstagram, FaFacebook, FaLinkedin, FaTiktok } from 'react-icons/fa';
 
 const EASE = [0.22, 1, 0.36, 1];
 
-export function TeamCard({ member, index = 0 }) {
+export function TeamCard({ member, index = 0, onClick }) {
   const ref = useRef(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -41,8 +40,13 @@ export function TeamCard({ member, index = 0 }) {
       ref={ref}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
+      onClick={(e) => {
+        // Don't open profile modal if clicked on a link or button
+        if (e.target.closest('a') || e.target.closest('button')) return;
+        onClick?.(member);
+      }}
       style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-      className="group relative rounded-2xl border border-[var(--acit-border)] bg-[var(--acit-surface)] overflow-hidden [perspective:1000px] hover:border-acit-teal/50 transition-colors"
+      className="group relative rounded-2xl border border-[var(--acit-border)] bg-[var(--acit-surface)] overflow-hidden [perspective:1000px] hover:border-acit-teal/50 transition-colors cursor-pointer"
     >
       <div className="aspect-[3/4] relative overflow-hidden bg-[var(--acit-bg)]">
         <img
@@ -53,7 +57,6 @@ export function TeamCard({ member, index = 0 }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-        {/* Socials overlay */}
         {socials.length > 0 && (
           <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             {socials.map(({ icon: Icon, href, label }) => (
@@ -62,6 +65,7 @@ export function TeamCard({ member, index = 0 }) {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 backdrop-blur-md text-white hover:bg-acit-teal transition-colors"
                 aria-label={label}
               >
@@ -71,10 +75,13 @@ export function TeamCard({ member, index = 0 }) {
           </div>
         )}
 
-        {/* Name + role overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
           <h3 className="font-heading text-lg font-bold leading-tight">{member.name}</h3>
           <p className="text-xs text-white/70 mt-1">{member.position}</p>
+          <div className="mt-2 h-px bg-white/20 group-hover:bg-acit-teal transition-colors" />
+          <p className="text-[10px] uppercase tracking-widest mt-2 text-acit-teal opacity-0 group-hover:opacity-100 transition-opacity">
+            View profile →
+          </p>
         </div>
       </div>
     </motion.div>
