@@ -199,7 +199,7 @@ export function Loader({ onComplete }) {
           style={{ borderColor: "rgba(0,0,0,.08)" }}
         />
         <p className="absolute left-8 top-8 text-[10px] font-medium uppercase tracking-[0.3em] sm:left-10 sm:top-10">
-          ACIT / boot sheet 01
+          ACIT / Together for IT
         </p>
         <p className="absolute right-8 top-8 hidden text-right text-[10px] uppercase tracking-[0.3em] sm:right-10 sm:top-10 sm:block">
           {SITE_CONFIG.fullName}
@@ -265,10 +265,10 @@ export function Loader({ onComplete }) {
                 className="mb-3 text-[10px] uppercase tracking-[0.45em]"
                 style={{ color: MUTED }}
               >
-                Preparing the club
+                Preparing the club website for launch
               </p>
               <h1 className="font-heading text-xl font-medium tracking-tight sm:text-2xl">
-                Something good is being built.
+                Tearing the fears and doubts.
               </h1>
             </motion.div>
 

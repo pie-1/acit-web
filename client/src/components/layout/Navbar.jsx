@@ -42,21 +42,15 @@ export function Navbar() {
           solid ? "h-16" : "h-20"
         }`}
       >
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-3 group">
           <div className="relative h-10 w-10 overflow-hidden rounded-full ring-2 ring-acit-teal/30 transition-all group-hover:ring-acit-teal">
-            <img
-              src={SITE_CONFIG.logo}
-              alt="ACIT Logo"
-              className="h-full w-full object-cover"
-            />
+            <img src={SITE_CONFIG.logo} alt="ACIT Logo" className="h-full w-full object-cover" />
           </div>
           <span className="font-heading text-xl font-bold tracking-tight">
             {SITE_CONFIG.name}
           </span>
         </Link>
 
-        {/* Center Links */}
         <ul className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((l) => (
             <li key={l.path}>
@@ -65,9 +59,7 @@ export function Navbar() {
                 end={l.path === "/"}
                 className={({ isActive }) =>
                   `relative block rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "text-acit-teal"
-                      : "text-[var(--acit-muted)] hover:text-[var(--acit-text)]"
+                    isActive ? "text-acit-teal" : "text-[var(--acit-muted)] hover:text-[var(--acit-text)]"
                   }`
                 }
               >
@@ -91,9 +83,7 @@ export function Navbar() {
                 to="/admin"
                 className={({ isActive }) =>
                   `relative block rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "text-acit-teal"
-                      : "text-[var(--acit-muted)] hover:text-[var(--acit-text)]"
+                    isActive ? "text-acit-teal" : "text-[var(--acit-muted)] hover:text-[var(--acit-text)]"
                   }`
                 }
               >
@@ -113,7 +103,6 @@ export function Navbar() {
           )}
         </ul>
 
-        {/* Right Actions */}
         <div className="flex items-center gap-3">
           <a
             href={SITE_CONFIG.githubRepo}
@@ -133,16 +122,13 @@ export function Navbar() {
                 <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-acit-teal to-[#D35400] font-mono text-[10px] font-bold text-white shadow-sm">
                   {initials(user.name)}
                 </div>
-                <span className="text-sm font-medium">
-                  {user.name.split(" ")[0]}
-                </span>
+                <span className="text-sm font-medium">{user.name.split(" ")[0]}</span>
               </div>
               <button
                 onClick={logout}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--acit-muted)] transition-colors hover:bg-red-500/10 hover:text-red-400"
-                aria-label="Logout"
+                className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-[var(--acit-muted)] transition-colors hover:bg-red-500/10 hover:text-red-400"
               >
-                <FiLogOut size={15} />
+                Logout
               </button>
             </div>
           ) : (
@@ -177,7 +163,6 @@ export function Navbar() {
         className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-acit-teal to-[#D35400]"
       />
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -208,11 +193,7 @@ export function Navbar() {
                 </motion.li>
               ))}
               {isAdmin && (
-                <motion.li
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4 }}
-                >
+                <motion.li initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
                   <NavLink
                     to="/admin"
                     className={({ isActive }) =>
@@ -225,25 +206,28 @@ export function Navbar() {
                   </NavLink>
                 </motion.li>
               )}
-              {!user && (
+              {!user ? (
                 <>
                   <li>
-                    <Link
-                      to="/login"
-                      className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold"
-                    >
+                    <Link to="/login" className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold">
                       Login
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      to="/register"
-                      className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold text-acit-teal"
-                    >
+                    <Link to="/register" className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold text-acit-teal">
                       Sign up
                     </Link>
                   </li>
                 </>
+              ) : (
+                <li>
+                  <button
+                    onClick={logout}
+                    className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold text-red-400 hover:text-red-500"
+                  >
+                    Logout
+                  </button>
+                </li>
               )}
             </ul>
           </motion.div>

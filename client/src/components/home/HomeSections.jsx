@@ -108,7 +108,7 @@ const CHAIRS = [
   },
 ];
 
-const CONSTITUTION_LINK = "https://drive.google.com/file/d/1d0V4jbRHYe1Kj2ZfS4gSh3HYwm5lq2zL/view"; // Replace with real PDF
+const CONSTITUTION_LINK = "/images/ACIT - Club Constitution.pdf";
 
 /* ─── Chair Modal ─── */
 function ChairModal({ chair, onClose }) {

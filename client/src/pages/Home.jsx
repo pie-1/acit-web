@@ -9,8 +9,8 @@ export function Home() {
       <Hero />
       <Story />
       <Chairs />
-      <Testimonials />
       <MissionBriefs />
+      <Testimonials />      
       <JoinCTA />
     </div>
   );
