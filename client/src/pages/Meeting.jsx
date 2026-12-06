@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FiPlus, FiEdit2, FiTrash2, FiExternalLink, FiLoader, FiBookOpen, FiCalendar } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiExternalLink, FiLoader, FiBookOpen, FiCalendar, FiVideo } from 'react-icons/fi';
 import { getMeetings, createMeeting, updateMeeting, deleteMeeting } from '@/api/meeting';
 import { Button } from '@/components/ui/Button';
 import { AdminModal } from '@/components/admin/AdminModal';
@@ -38,6 +38,12 @@ export function Meeting() {
     setIsModalOpen(true);
   };
 
+  const openCreateLink = () => {
+    setEditingItem(null);
+    setPrefill({ type: 'classroom_link' });
+    setIsModalOpen(true);
+  };
+
   const openEdit = (item) => {
     setEditingItem(item);
     setPrefill(null);
@@ -69,7 +75,7 @@ export function Meeting() {
     fetchMeetings();
   };
 
-  const classroom = meetings.find((r) => r.type === 'classroom_link');
+  const links = meetings.filter((r) => r.type === 'classroom_link');
   const schedules = meetings.filter((r) => r.type === 'schedule');
   const notes = meetings.filter((r) => r.type === 'meeting_note');
 
@@ -83,7 +89,10 @@ export function Meeting() {
           <h1 className="text-4xl font-heading font-bold">Meeting & Resources</h1>
         </div>
         {canEdit && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={openCreateLink}>
+              <FiVideo /> Add Link
+            </Button>
             <Button variant="outline" onClick={openCreateSchedule}>
               <FiCalendar /> Schedule
             </Button>
@@ -94,18 +103,39 @@ export function Meeting() {
         )}
       </div>
 
-      {classroom && (
-        <a href={classroom.link} target="_blank" rel="noreferrer" className="block p-6 mb-8 rounded-2xl border border-acit-teal/30 bg-acit-teal/5 hover:border-acit-teal transition-colors group">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-heading text-xl font-bold flex items-center gap-2"><FiBookOpen /> Google Classroom</h2>
-              <p className="text-sm text-[var(--acit-muted)] mt-1">Access course materials and assignments.</p>
-            </div>
-            <FiExternalLink className="text-acit-teal group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+      {/* Links Section */}
+      {links.length > 0 && (
+        <div className="mb-10">
+          <h2 className="font-heading text-2xl font-bold mb-4 flex items-center gap-2">
+            <FiBookOpen className="text-acit-teal" /> Classroom & Meeting Links
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {links.map((l) => (
+              <a
+                key={l._id}
+                href={l.link}
+                target="_blank"
+                rel="noreferrer"
+                className="group p-5 rounded-xl border border-acit-teal/30 bg-acit-teal/5 hover:bg-acit-teal/10 transition-colors relative"
+              >
+                <div className="flex justify-between items-center mb-1">
+                  <h3 className="font-bold">{l.title}</h3>
+                  <FiExternalLink className="text-acit-teal group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </div>
+                <p className="text-xs text-[var(--acit-muted)] truncate">{l.link}</p>
+                {canEdit && (
+                  <div className="absolute top-2 right-10 flex gap-1 opacity-0 group-hover:opacity-100">
+                    <button onClick={(e) => { e.preventDefault(); openEdit(l); }} className="p-1.5 text-blue-400 hover:bg-blue-400/20 rounded"><FiEdit2 size={14} /></button>
+                    <button onClick={(e) => { e.preventDefault(); handleDelete(l._id); }} className="p-1.5 text-red-400 hover:bg-red-400/20 rounded"><FiTrash2 size={14} /></button>
+                  </div>
+                )}
+              </a>
+            ))}
           </div>
-        </a>
+        </div>
       )}
 
+      {/* Schedules Section */}
       {schedules.length > 0 && (
         <>
           <h2 className="font-heading text-2xl font-bold mb-4 flex items-center gap-2">
@@ -133,6 +163,7 @@ export function Meeting() {
         </>
       )}
 
+      {/* Notes Section */}
       <h2 className="font-heading text-2xl font-bold mb-4">Meeting Notes</h2>
       {notes.length === 0 ? (
         <div className="text-center py-12 text-[var(--acit-muted)] border border-dashed border-[var(--acit-border)] rounded-xl">No notes yet.</div>

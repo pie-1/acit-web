@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   fullName: "ACME Club of IT",
   logo: "/images/acit-logo.jpg",
   tagline: "Together for IT",
-  githubRepo: "https://github.com/acme-acit/acit-web",
+  githubRepo: "https://github.com/pie-1/acit-web",
   contact: {
     phone: "986-3767252",
     email: "acit@acme.edu.np",
@@ -19,6 +19,7 @@ export const NAV_LINKS = [
   { name: "Team", path: "/team" },
   { name: "Projects", path: "/projects" },
   { name: "Events", path: "/events" },
+  { name: "Gallery", path: "/gallery" },
   { name: "Meeting", path: "/meeting" },
   { name: "Fun Zone", path: "/funzone" },
 ];

@@ -1,4 +1,3 @@
-// src/components/layout/Layout.jsx
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { MouseGlow } from '@/components/layout/MouseGlow';

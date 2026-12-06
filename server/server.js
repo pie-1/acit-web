@@ -21,6 +21,7 @@ app.use('/api/games', require('./routes/gameRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/finance', require('./routes/financeRoutes'));
+app.use('/api/gallery', require('./routes/galleryRoutes'));
 
 app.get('/', (req, res) => res.send('ACIT API is running...'));
 

@@ -1,4 +1,3 @@
-// src/routes/AppRoutes.jsx
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Home } from '@/pages/Home';
@@ -12,6 +11,7 @@ import { Register } from '@/pages/Register';
 import { Admin } from '@/pages/Admin';
 import { Finance } from '@/pages/Finance';
 import { useAuth } from '@/context/AuthContext';
+import { Gallery } from '@/pages/Gallery';
 
 function AdminRoute({ children }) {
   const { user, loading } = useAuth();
@@ -32,6 +32,7 @@ const router = createBrowserRouter([
       { path: 'team', element: <Team /> },
       { path: 'projects', element: <Projects /> },
       { path: 'meeting', element: <Meeting /> },
+      { path: 'gallery', element: <Gallery /> },
       { path: 'funzone', element: <FunZone /> },
       { path: 'admin', element: <AdminRoute><Admin /></AdminRoute> },
       { path: 'admin/finance', element: <AdminRoute><Finance /></AdminRoute> },
