@@ -27,6 +27,15 @@ export function Navbar() {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // lock page scroll behind the mobile menu, and let Escape close it
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", esc);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", esc); };
+  }, [open]);
+
   const isAdmin = user?.role === "admin";
 
   return (
@@ -149,7 +158,9 @@ export function Navbar() {
           )}
 
           <button
-            className="grid h-9 w-9 place-items-center rounded-lg md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-lg md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? "Close menu" : "Open menu"}
           >
@@ -169,9 +180,10 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "calc(100svh - 64px)" }}
             exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden md:hidden"
+            id="mobile-menu"
+            className="overflow-y-auto md:hidden"
           >
-            <ul className="space-y-1 px-6 pt-6">
+            <ul className="space-y-1 px-6 pb-10 pt-4">
               {NAV_LINKS.map((l, i) => (
                 <motion.li
                   key={l.path}
@@ -208,19 +220,19 @@ export function Navbar() {
               )}
               {!user ? (
                 <>
-                  <li>
+                  <li className="mt-3 border-t border-[var(--acit-border)] pt-3">
                     <Link to="/login" className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold">
                       Login
                     </Link>
                   </li>
                   <li>
-                    <Link to="/register" className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold text-acit-teal">
+                    <Link to="/register" className="mt-2 block w-full rounded-xl bg-acit-teal px-3 py-3.5 text-center font-heading text-xl font-semibold text-white">
                       Sign up
                     </Link>
                   </li>
                 </>
               ) : (
-                <li>
+                <li className="mt-3 border-t border-[var(--acit-border)] pt-3">
                   <button
                     onClick={logout}
                     className="block w-full text-left rounded-xl px-3 py-3.5 font-heading text-2xl font-semibold text-red-400 hover:text-red-500"

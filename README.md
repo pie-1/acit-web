@@ -1,21 +1,20 @@
-
 # ACIT Club Website
 
 The official website of **ACME Club of IT (ACIT)** — *Together for IT*.
 
-A full-stack MERN application built to manage and showcase the club's team, events, projects, meeting resources, and fun zone.
+A full-stack MERN application for managing and showcasing club activities, events, projects, team members, meetings, and gallery.
 
 ## Features
 
-- Public pages: Home, Team, Events, Projects, Meetings, and Fun Zone.
-- Admin dashboard for managing users, invite keys, and finances.
-- Content management for events, projects, team members, meeting notes, memes, and games.
-- Cloudinary integration for image uploads.
-- Interactive event calendar with daily event previews.
-- Role-based access control for admins and members.
-- Dark and light mode with animated transitions.
-- Interactive UI with animations, particle effects, and magnetic buttons.
-- Terminal-style boot loader with skip support.
+- Public pages: Home, Team, Events, Projects, Gallery, Meetings, and Fun Zone.
+- Admin dashboard with role-based access control.
+- CRUD management for club content.
+- Cloudinary image uploads.
+- Interactive event calendar.
+- Team hierarchy with custom display ordering.
+- Dark and light themes with animations.
+- Interactive UI and cinematic loading effects.
+- Dockerized deployment with Nginx reverse proxy.
 
 ## Tech Stack
 
@@ -24,14 +23,12 @@ A full-stack MERN application built to manage and showcase the club's team, even
 | Frontend | React 18, Vite |
 | Styling | Tailwind CSS v4 |
 | Routing | React Router v6 |
-| Animations | Framer Motion, Canvas |
-| HTTP Client | Axios |
-| Icons | React Icons |
+| Animations | Framer Motion, Canvas, tsparticles |
 | Backend | Node.js, Express |
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt |
 | Image Storage | Cloudinary |
-| Notifications | React Hot Toast |
+| Deployment | Docker, Docker Compose, Nginx |
 
 ## Project Structure
 
@@ -39,32 +36,29 @@ A full-stack MERN application built to manage and showcase the club's team, even
 acit-web/
 ├── client/
 │   ├── public/
-│   └── src/
-│       ├── api/
-│       ├── components/
-│       ├── config/
-│       ├── context/
-│       ├── pages/
-│       ├── routes/
-│       └── utils/
-│
+│   ├── src/
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── .dockerignore
 ├── server/
 │   ├── config/
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
 │   ├── routes/
-│   └── server.js
-│
+│   ├── server.js
+│   ├── Dockerfile
+│   └── .dockerignore
+├── docker-compose.yml
 └── README.md
 ```
 
 ## Getting Started
 
-### 1. Clone the Repository
+### 1. Clone Repository
 
 ```bash
-git clone https://github.com/acme-acit/acit-web.git
+git clone https://github.com/pie-1/acit-web.git
 cd acit-web
 ```
 
@@ -78,24 +72,20 @@ npm install --prefix server
 
 ### 3. Configure Environment Variables
 
-Create a `.env` file inside the `server` directory.
-
-**server/.env**
+Create `server/.env`:
 
 ```env
 PORT=5001
 MONGO_URI=mongodb://127.0.0.1:27017/acit_club
-JWT_SECRET=your_super_secret_jwt_key
-ADMIN_SECRET=your_admin_secret_key
+JWT_SECRET=your_jwt_secret
+ADMIN_SECRET=your_admin_secret
 
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Optionally, create a `.env` file inside the `client` directory.
-
-**client/.env**
+For local frontend development, create `client/.env` if needed:
 
 ```env
 VITE_API_URL=http://localhost:5001/api
@@ -103,63 +93,41 @@ VITE_API_URL=http://localhost:5001/api
 
 ### 4. Start MongoDB
 
-Make sure MongoDB is installed and running locally.
-
 ```bash
 sudo systemctl start mongod
 ```
 
-### 5. Run the Application
+Alternatively, use MongoDB Atlas.
 
-```bash
-npm run dev
-```
-
-The application will be available at:
-
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5001
-
-## First Admin Setup
-
-1. Open `/register`.
-2. Register using the `ADMIN_SECRET` configured in your server environment.
-3. Log in with your account.
-4. Access the admin dashboard at `/admin`.
-
-## Database
+### 5. Run Application
 
 **Local Development**
 
-The application uses a local MongoDB database.
+Terminal 1:
 
-```text
-mongodb://127.0.0.1:27017/acit_club
+```bash
+cd server && npm run dev
 ```
 
-**Production**
+Terminal 2:
 
-For production, you can use [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas).
+```bash
+cd client && npm run dev
+```
 
-Create a cluster, configure a database user, and update `MONGO_URI` with your Atlas connection string.
+**Docker**
 
-## Design System
+```bash
+docker compose up -d --build
+```
 
-| Element | Value |
-|---|---|
-| Brand Teal | `#0F8A85` |
-| Brand Orange | `#D35400` |
-| Brand Navy | `#0A192F` |
-| Dark Background | `#0A0E14` |
-| Light Background | `#F8F9FB` |
+Access the application:
 
-**Typography**
+- Frontend (local): http://localhost:5173
+- Backend (local): http://localhost:5001
+- Docker: http://localhost
 
-- Headings: Space Grotesk
-- Body: Inter
-- Monospace: JetBrains Mono
-
-## User Roles & Permissions
+## User Roles
 
 | Role | Permissions |
 |---|---|
@@ -168,28 +136,79 @@ Create a cluster, configure a database user, and update `MONGO_URI` with your At
 | Research Lead | Manage research projects and meeting notes |
 | Event Lead | Manage events |
 | Webmaster | Manage website content |
-| Finance Lead | Manage finance records |
+| Finance Lead | Manage financial records |
 | Admin | Full access and invite key management |
+
+## Team Hierarchy
+
+Members are displayed in the following order:
+
+1. President
+2. Vice-President
+3. Secretary
+4. Joint Secretary
+5. Treasurer
+6. Club Chairs
+7. Executive Members
+8. Chair Members
+9. General Members
+
+Custom ordering is available through the **Display Order** field.
+
+## First Admin Setup
+
+1. Open `/register`.
+2. Register using the configured `ADMIN_SECRET`.
+3. Log in.
+4. Access `/admin`.
+5. Generate invite keys for other members.
+
+## Docker Commands
+
+| Action | Command |
+|---|---|
+| Build and run | `docker compose up -d --build` |
+| View logs | `docker compose logs -f` |
+| Stop containers | `docker compose down` |
+| Remove containers, images and volumes | `docker compose down --rmi all --volumes` |
+
+### Docker Architecture
+
+- **acit-backend:** Node.js and Express API on port 5001.
+- **acit-frontend:** Nginx serving the React production build.
+- **Nginx:** Proxies `/api` requests to the backend.
+- **Port:** Application accessible through port 80.
+
+## Cloud Deployment
+
+### Frontend — Vercel
+
+Build command:
+
+```bash
+npm run build
+```
+
+Environment variable:
+
+```env
+VITE_API_URL=https://your-backend.onrender.com/api
+```
+
+### Backend — Render
+
+- Build command: `npm install`
+- Start command: `node server.js`
+- Configure all backend environment variables in Render.
 
 ## Testing
 
-You can test the backend using Postman.
+Use Postman to test the API.
 
 **Register**
 
 ```http
 POST /api/auth/register
-```
-
-Example body:
-
-```json
-{
-  "name": "Test User",
-  "email": "test@example.com",
-  "password": "password123",
-  "inviteCode": "your_admin_secret_key"
-}
 ```
 
 **Login**
@@ -198,42 +217,11 @@ Example body:
 POST /api/auth/login
 ```
 
-Save the returned JWT token for authenticated requests.
-
-## Deployment
-
-**Frontend**
-
-Deploy using Vercel or Netlify.
-
-```bash
-cd client
-npm run build
-```
-
-Set the production environment variable:
-
-```env
-VITE_API_URL=https://your-backend-url/api
-```
-
-**Backend**
-
-Deploy using Render or Railway.
-
-- Build command: `npm install`
-- Start command: `node server.js`
-- Configure all environment variables from `server/.env`.
-- Update the frontend API URL with your deployed backend URL.
+Use the returned JWT token for authenticated requests.
 
 ## Contributing
 
 Contributions from ACIT members are welcome.
-
-1. Create a feature branch.
-2. Commit your changes.
-3. Push your branch.
-4. Open a Pull Request.
 
 ```bash
 git checkout -b feat/your-feature
@@ -241,6 +229,8 @@ git add .
 git commit -m "feat: add your feature"
 git push origin feat/your-feature
 ```
+
+Open a Pull Request to contribute.
 
 ## License
 

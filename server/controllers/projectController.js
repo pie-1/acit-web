@@ -30,7 +30,10 @@ const createProject = async (req, res) => {
 
 const updateProject = async (req, res) => {
   try {
-    const project = await Project.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const project = await Project.findByIdAndUpdate(req.params.id, req.body, {
+      returnDocument: 'after', 
+      runValidators: true,
+    });
     if (!project) return res.status(404).json({ message: 'Project not found' });
     res.json(project);
   } catch (error) {

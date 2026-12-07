@@ -7,17 +7,17 @@ dotenv.config();
 const app = express();
 
 const allowedOrigins = [
-  "http://localhost:5173",             
-  "https://acit-web.vercel.app",       
+  "http://localhost:5173",              
+  "http://localhost:8080",              
+  "http://localhost",                   
+  "https://acit-web.vercel.app",
   "https://acit-58kgbbvw4-pie-2.vercel.app" 
 ];
 
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    
     const isAllowed = allowedOrigins.includes(origin) || origin.endsWith('.vercel.app');
-    
     if (isAllowed) {
       callback(null, true);
     } else {
@@ -34,7 +34,7 @@ app.use(express.json());
 
 connectDB();
 
-// Routes
+
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/events', require('./routes/eventRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));

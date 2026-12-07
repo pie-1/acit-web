@@ -18,6 +18,19 @@ const createMeme = async (req, res) => {
   }
 };
 
+const updateMeme = async (req, res) => {
+  try {
+    const meme = await Meme.findByIdAndUpdate(req.params.id, req.body, {
+      returnDocument: 'after',
+      runValidators: true,
+    });
+    if (!meme) return res.status(404).json({ message: 'Meme not found' });
+    res.json(meme);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
 const toggleUpvote = async (req, res) => {
   try {
     const meme = await Meme.findById(req.params.id);
@@ -49,4 +62,4 @@ const deleteMeme = async (req, res) => {
   }
 };
 
-module.exports = { getMemes, createMeme, toggleUpvote, deleteMeme };
+module.exports = { getMemes, createMeme, updateMeme, toggleUpvote, deleteMeme };

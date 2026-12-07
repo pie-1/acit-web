@@ -4,7 +4,6 @@ const getGames = async (req, res) => {
   try {
     const filter = { isActive: true };
     if (req.query.category) filter.category = req.query.category;
-
     const games = await Game.find(filter).sort({ createdAt: -1 });
     res.json(games);
   } catch (error) {
@@ -24,7 +23,7 @@ const createGame = async (req, res) => {
 const updateGame = async (req, res) => {
   try {
     const game = await Game.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
+      returnDocument: 'after', 
       runValidators: true,
     });
     if (!game) return res.status(404).json({ message: 'Game not found' });

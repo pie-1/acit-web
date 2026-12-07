@@ -1,20 +1,20 @@
 const TeamMember = require('../models/TeamMember');
 
-const HIERARCHY = {
+const ROLE_HIERARCHY = {
   'President': 1,
   'Vice-President': 2,
   'Vice President': 2,
   'Secretary': 3,
   'Joint Secretary': 4,
   'Treasurer': 5,
-  'Executive Member': 6,
-  'Research Lead': 10,
-  'Event Lead': 11,
-  'Marketing Lead': 12,
-  'Webmaster Lead': 13,
-  'Finance Lead': 14,
-  'Chair Member': 15,
-  'General Member': 20,
+  'Research Chair': 10,
+  'Event Management Chair': 11,
+  'Marketing & Communications Chair': 12,
+  'Webmaster Chair': 13,
+  'Finance Chair': 14,
+  'Executive Member': 20,
+  'Chair Member': 25,
+  'General Member': 30,
 };
 
 const getTeamMembers = async (req, res) => {
@@ -22,10 +22,9 @@ const getTeamMembers = async (req, res) => {
     const filter = req.query.type ? { type: req.query.type } : {};
     const members = await TeamMember.find(filter);
 
-    // Sort by hierarchy: hardcoded rank first, then manual hierarchyOrder
     const sorted = members.sort((a, b) => {
-      const rankA = HIERARCHY[a.position] || 50;
-      const rankB = HIERARCHY[b.position] || 50;
+      const rankA = ROLE_HIERARCHY[a.position] || 50;
+      const rankB = ROLE_HIERARCHY[b.position] || 50;
       if (rankA !== rankB) return rankA - rankB;
       return (a.hierarchyOrder || 100) - (b.hierarchyOrder || 100);
     });

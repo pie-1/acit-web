@@ -18,17 +18,13 @@ export function TeamCard({ member, index = 0, onClick }) {
     x.set((e.clientX - r.left) / r.width - 0.5);
     y.set((e.clientY - r.top) / r.height - 0.5);
   };
-
-  const onMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  const onMouseLeave = () => { x.set(0); y.set(0); };
 
   const socials = [
-    { icon: FaInstagram, href: member.socials?.instagram, label: 'Instagram' },
-    { icon: FaFacebook, href: member.socials?.facebook, label: 'Facebook' },
-    { icon: FaLinkedin, href: member.socials?.linkedin, label: 'LinkedIn' },
-    { icon: FaTiktok, href: member.socials?.tiktok, label: 'TikTok' },
+    { icon: FaInstagram, href: member.socials?.instagram },
+    { icon: FaFacebook, href: member.socials?.facebook },
+    { icon: FaLinkedin, href: member.socials?.linkedin },
+    { icon: FaTiktok, href: member.socials?.tiktok },
   ].filter((s) => s.href);
 
   return (
@@ -41,49 +37,47 @@ export function TeamCard({ member, index = 0, onClick }) {
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
       onClick={(e) => {
-        // Don't open profile modal if clicked on a link or button
         if (e.target.closest('a') || e.target.closest('button')) return;
         onClick?.(member);
       }}
       style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-      className="group relative rounded-2xl border border-[var(--acit-border)] bg-[var(--acit-surface)] overflow-hidden [perspective:1000px] hover:border-acit-teal/50 transition-colors cursor-pointer"
+      className="group relative flex flex-col items-center rounded-3xl border border-[var(--acit-border)] bg-[var(--acit-surface)] p-6 pb-8 text-center transition-all duration-500 hover:border-acit-teal/50 hover:shadow-xl [perspective:1000px] cursor-pointer"
     >
-      <div className="aspect-[3/4] relative overflow-hidden bg-[var(--acit-bg)]">
-        <img
-          src={member.imageUrl}
-          alt={member.name}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-        {socials.length > 0 && (
-          <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            {socials.map(({ icon: Icon, href, label }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 backdrop-blur-md text-white hover:bg-acit-teal transition-colors"
-                aria-label={label}
-              >
-                <Icon size={14} />
-              </a>
-            ))}
-          </div>
-        )}
-
-        <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-          <h3 className="font-heading text-lg font-bold leading-tight">{member.name}</h3>
-          <p className="text-xs text-white/70 mt-1">{member.position}</p>
-          <div className="mt-2 h-px bg-white/20 group-hover:bg-acit-teal transition-colors" />
-          <p className="text-[10px] uppercase tracking-widest mt-2 text-acit-teal opacity-0 group-hover:opacity-100 transition-opacity">
-            View profile →
-          </p>
+      <div className="relative mt-2 mb-5">
+        <div className="absolute -inset-2 rounded-full bg-acit-teal/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <div className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-[var(--acit-bg)] shadow-lg ring-1 ring-acit-teal/30">
+          <img
+            src={member.imageUrl}
+            alt={member.name}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+            loading="lazy"
+          />
         </div>
       </div>
+
+      <h3 className="font-heading text-lg font-bold leading-tight">{member.name}</h3>
+      <p className="text-xs font-mono uppercase tracking-widest text-acit-teal mt-1">{member.position}</p>
+      
+      {member.description && (
+        <p className="mt-3 text-xs text-[var(--acit-muted)] line-clamp-3 max-w-[200px]">{member.description}</p>
+      )}
+
+      {socials.length > 0 && (
+        <div className="mt-5 flex gap-3">
+          {socials.map(({ icon: Icon, href }, i) => (
+            <a
+              key={i}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="grid h-8 w-8 place-items-center rounded-full bg-[var(--acit-bg)] text-[var(--acit-muted)] hover:bg-acit-teal hover:text-white transition-colors"
+            >
+              <Icon size={12} />
+            </a>
+          ))}
+        </div>
+      )}
     </motion.div>
   );
 }

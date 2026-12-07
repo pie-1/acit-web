@@ -15,52 +15,8 @@ export const SAMPLE_EVENTS = [
   { _id: "e3", title: "AI Paper Reading Night", date: day(27), location: "Seminar Room", tag: "Research", blurb: "One paper, one hour, everyone argues." },
 ];
 
+
 const CHAIRS = [
-  {
-    icon: FiShield,
-    title: "President",
-    description: "Leads the club, represents ACIT externally, and oversees all teams.",
-    fullDescription: "The President is the chief executive of the club. They set the vision, preside over all executive and general meetings, serve as the official representative to the college, and approve budgets after consultation with the committee.",
-    color: "text-acit-teal",
-    bg: "bg-acit-teal/10",
-    responsibilities: [
-      "Provide leadership, vision, and strategic direction",
-      "Preside over Executive Committee and General Meetings",
-      "Represent ACIT externally to college and partners",
-      "Supervise all executive members and subcommittees",
-      "Approve budgets and ensure smooth transitions",
-    ],
-  },
-  {
-    icon: FiEdit3,
-    title: "Secretary",
-    description: "Records meetings, maintains documents, and handles all official correspondence.",
-    fullDescription: "The Secretary is the administrative head of the club. They record accurate minutes of all meetings, maintain updated membership records, handle all official correspondence, and act as custodian of official club documents.",
-    color: "text-[#9C27B0]",
-    bg: "bg-[#9C27B0]/10",
-    responsibilities: [
-      "Record and distribute meeting minutes",
-      "Maintain membership records and attendance",
-      "Handle all official correspondence",
-      "Maintain the club's official archive",
-      "Maintain calendar of activities",
-    ],
-  },
-  {
-    icon: FiTrendingUp,
-    title: "Treasurer",
-    description: "Manages club finances, budgets, and sponsorships.",
-    fullDescription: "The Treasurer manages all financial transactions of the club, maintains accurate records of income, expenses, and balances, prepares annual budgets, and presents financial reports at Executive Committee meetings.",
-    color: "text-[#4CAF50]",
-    bg: "bg-[#4CAF50]/10",
-    responsibilities: [
-      "Maintain accurate financial records",
-      "Present financial reports at meetings",
-      "Prepare annual budgets and funding requests",
-      "Seek sponsorships and manage fundraising",
-      "Ensure compliance with college guidelines",
-    ],
-  },
   {
     icon: FiCpu,
     title: "Research Chair",
@@ -78,7 +34,7 @@ const CHAIRS = [
   },
   {
     icon: FiCalendar,
-    title: "Event Management",
+    title: "Event Management Chair",
     description: "Plans and executes all workshops, hackathons, and meetups.",
     fullDescription: "The Event Management Team plans and executes all club events, workshops, competitions, and activities. They maintain an annual event calendar, ensure logistical arrangements, and coordinate with Marketing for promotions.",
     color: "text-acit-orange",
@@ -92,8 +48,23 @@ const CHAIRS = [
     ],
   },
   {
+    icon: FiTrendingUp,
+    title: "Finance Chair",
+    description: "Manages club finances, budgets, and sponsorships.",
+    fullDescription: "The Treasurer manages all financial transactions of the club, maintains accurate records of income, expenses, and balances, prepares annual budgets, and presents financial reports at Executive Committee meetings.",
+    color: "text-[#4CAF50]",
+    bg: "bg-[#4CAF50]/10",
+    responsibilities: [
+      "Maintain accurate financial records",
+      "Present financial reports at meetings",
+      "Prepare annual budgets and funding requests",
+      "Seek sponsorships and manage fundraising",
+      "Ensure compliance with college guidelines",
+    ],
+  },
+  {
     icon: FiMonitor,
-    title: "Webmaster",
+    title: "Webmaster Chair",
     description: "Manages the website, digital platforms, and technical infrastructure.",
     fullDescription: "The Webmaster & Technical Team manages ACIT's official website, online platforms, and digital infrastructure. They support technical requirements of events and innovate digital solutions for club operations.",
     color: "text-[#E91E63]",
@@ -104,6 +75,21 @@ const CHAIRS = [
       "Maintain event archives",
       "Deploy digital solutions for club operations",
       "Collaborate with Research for technical outputs",
+    ],
+  },
+  {
+    icon: FiEdit3,
+    title: "Marketing & Communications Chair",
+    description: "Handles branding, social media, and external communications.",
+    fullDescription: "The Marketing & Communications Team manages club promotions, branding, and outreach strategies. They design promotional content and maintain professional communication across social media platforms.",
+    color: "text-[#9C27B0]",
+    bg: "bg-[#9C27B0]/10",
+    responsibilities: [
+      "Manage club promotions and branding",
+      "Design promotional content",
+      "Maintain social media presence",
+      "Coordinate with Event Team",
+      "Maintain consistent branding",
     ],
   },
 ];

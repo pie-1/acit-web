@@ -23,7 +23,7 @@ const createGalleryItem = async (req, res) => {
 const updateGalleryItem = async (req, res) => {
   try {
     const item = await GalleryItem.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
+      returnDocument: 'after', 
       runValidators: true,
     });
     if (!item) return res.status(404).json({ message: 'Item not found' });
