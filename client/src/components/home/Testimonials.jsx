@@ -7,47 +7,99 @@ import {
 } from "react-icons/fi";
 import { useRef, useState } from "react";
 
+// Import the local images from the assets folder
+import pratikImg from "../../assets/pratik.png";
+import shreyaImg from "../../assets/shreya.png";
+import rojaImg from "../../assets/roja.png";
+import saloniImg from "../../assets/saloni.png";
+import ishaImg from "../../assets/isha.png";
+import dennisImg from "../../assets/dennis.png";
+import grishaImg from "../../assets/grisha.png";
+import sushonaImg from "../../assets/sushona.png";
+import jagernaImg from "../../assets/jagerna.png";
+import pawanImg from "../../assets/pawan.png";
+
 const EASE = [0.22, 1, 0.36, 1];
 
 const TESTIMONIALS = [
   {
-    quote: "ACIT didn't just teach me to code. It taught me how to build with a team, break things, and fix them before the demo.",
-    name: "Pawan Singh",
-    role: "Research Lead",
-    year: "2024",
-    image: "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=500&h=500&fit=crop",
-    tag: "BUILDERS",
-  },
-  {
-    quote: "I walked in knowing zero Git. A year later, I was running the GitHub workshop.",
-    name: "Anisha Sharma",
-    role: "Event Coordinator",
+    quote: "Turning big ideas into action. We are building a community where every member can thrive and innovate.",
+    name: "Pratik Dhital",
+    role: "President",
     year: "2025",
-    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=500&h=500&fit=crop",
+    image: pratikImg,
     tag: "LEADERSHIP",
   },
   {
-    quote: "The 24-hour hackathon changed how I see code. We built a campus map that's still used today.",
-    name: "Rahul Thapa",
-    role: "Webmaster",
-    year: "2023",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&h=500&fit=crop",
-    tag: "INNOVATION",
+    quote: "Leading with confidence and supporting teamwork. Together, we can achieve incredible things.",
+    name: "Shreya Karna",
+    role: "Vice President",
+    year: "2025",
+    image: shreyaImg,
+    tag: "LEADERSHIP",
   },
   {
-    quote: "I found my co-founder at an ACIT meetup. Now we're building a startup together. This club changed my life.",
-    name: "Priya Gurung",
-    role: "Alumni",
-    year: "2022",
-    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&h=500&fit=crop",
-    tag: "COMMUNITY",
+    quote: "Keeping everything organized and on track to ensure the club runs smoothly every single day.",
+    name: "Roja Shrestha",
+    role: "Secretary",
+    year: "2025",
+    image: rojaImg,
+    tag: "OPERATIONS",
   },
   {
-    quote: "The research wing pushed me into my first publication. ACIT opened doors I didn't know existed.",
-    name: "Sagar KC",
-    role: "Research Wing",
-    year: "2023",
-    image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&h=500&fit=crop",
+    quote: "Managing tasks smoothly and supporting coordination across all our amazing teams.",
+    name: "Saloni Rauniyar",
+    role: "Joint Secretary",
+    year: "2025",
+    image: saloniImg,
+    tag: "OPERATIONS",
+  },
+  {
+    quote: "Smart financial planning and responsible management to fuel our club's growth.",
+    name: "Isha Pandey",
+    role: "Treasurer",
+    year: "2025",
+    image: ishaImg,
+    tag: "FINANCE",
+  },
+  {
+    quote: "Building strong connections and representing with impact. Spreading the word about ACIT.",
+    name: "Dennis Dong",
+    role: "PR Manager",
+    year: "2025",
+    image: dennisImg,
+    tag: "PUBLIC RELATIONS",
+  },
+  {
+    quote: "Bringing creative ideas to life with style. Designing the visual identity of our community.",
+    name: "Grisha Ranjit",
+    role: "Creative Lead",
+    year: "2025",
+    image: grishaImg,
+    tag: "CREATIVE",
+  },
+  {
+    quote: "Planning events efficiently and handling pressure calmly to make every ACIT event a success.",
+    name: "Sushona Shrestha",
+    role: "Event Management Lead",
+    year: "2025",
+    image: sushonaImg,
+    tag: "EVENTS",
+  },
+  {
+    quote: "Communicating clearly and managing operations effectively to keep our members connected.",
+    name: "Jagerna Shrestha",
+    role: "M&C Lead",
+    year: "2025",
+    image: jagernaImg,
+    tag: "MEDIA",
+  },
+  {
+    quote: "Finding insights and turning them into meaningful projects that push our club forward.",
+    name: "Pawan Singh",
+    role: "Research & Project Lead",
+    year: "2025",
+    image: pawanImg,
     tag: "RESEARCH",
   },
 ];
