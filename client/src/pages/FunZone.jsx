@@ -39,7 +39,7 @@ const editBtn = 'absolute right-10 top-2 z-10 rounded bg-black/60 p-1.5 text-blu
 export function FunZone() {
   const [tab, setTab] = useState('memes');
   const { user } = useAuth();
-  const canEdit = ['admin', 'member'].includes(user?.role);
+  const canEdit = ['admin', 'member', 'president'].includes(user?.role);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-20">

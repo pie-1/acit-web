@@ -10,13 +10,16 @@ import { Login } from '@/pages/Login';
 import { Register } from '@/pages/Register';
 import { Admin } from '@/pages/Admin';
 import { Finance } from '@/pages/Finance';
-import { useAuth } from '@/context/AuthContext';
 import { Gallery } from '@/pages/Gallery';
+import { useAuth } from '@/context/AuthContext';
 
 function AdminRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-  if (!user || user.role !== 'admin') return <Navigate to="/" replace />;
+  
+  if (!user || (user.role !== 'admin' && user.role !== 'president')) {
+    return <Navigate to="/" replace />;
+  }
   return children;
 }
 
@@ -32,8 +35,8 @@ const router = createBrowserRouter([
       { path: 'team', element: <Team /> },
       { path: 'projects', element: <Projects /> },
       { path: 'meeting', element: <Meeting /> },
-      { path: 'gallery', element: <Gallery /> },
       { path: 'funzone', element: <FunZone /> },
+      { path: 'gallery', element: <Gallery /> },
       { path: 'admin', element: <AdminRoute><Admin /></AdminRoute> },
       { path: 'admin/finance', element: <AdminRoute><Finance /></AdminRoute> },
     ],

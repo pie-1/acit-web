@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 const initials = (n = "") =>
-  n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  String(n || "U").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -27,7 +27,6 @@ export function Navbar() {
 
   useEffect(() => setOpen(false), [pathname]);
 
-  // lock page scroll behind the mobile menu, and let Escape close it
   useEffect(() => {
     if (!open) return;
     const esc = (e) => e.key === "Escape" && setOpen(false);
@@ -36,7 +35,12 @@ export function Navbar() {
     return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", esc); };
   }, [open]);
 
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "president";
+
+  // Safe display name
+  const displayName = user?.name
+    ? user.name.split(" ")[0]
+    : user?.email?.split("@")[0] || "User";
 
   return (
     <header
@@ -131,7 +135,7 @@ export function Navbar() {
                 <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-acit-teal to-[#D35400] font-mono text-[10px] font-bold text-white shadow-sm">
                   {initials(user.name)}
                 </div>
-                <span className="text-sm font-medium">{user.name.split(" ")[0]}</span>
+                <span className="text-sm font-medium">{displayName}</span>
               </div>
               <button
                 onClick={logout}

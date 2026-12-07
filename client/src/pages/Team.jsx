@@ -38,7 +38,7 @@ export function Team() {
   const [viewingMember, setViewingMember] = useState(null);
   const req = useRef(0);
 
-  const canEdit = user?.role === 'admin';
+  const canEdit = user?.role === 'admin'|| user?.role === 'president';
 
   const fetchMembers = useCallback(async () => {
     const id = ++req.current;
