@@ -9,8 +9,8 @@ export const SITE_CONFIG = {
     email: "acit@acme.edu.np",
     facebook: "https://www.facebook.com/acme.acit",
     instagram: "https://www.instagram.com/acit.acme",
-    linkedin: "https://www.linkedin.com/company/acit-acme",
-    discord: "https://discord.gg/acit",
+    linkedin: "https://www.linkedin.com/company/acit-acme-engineering-college/home/",
+    discord: "https://discord.com/invite/v2kP4xfVpe",
   },
 };
 
