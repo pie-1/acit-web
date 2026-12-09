@@ -1,20 +1,28 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiExternalLink, FiImage, FiVideo } from "react-icons/fi";
+import { FiX, FiExternalLink, FiImage, FiVideo, FiTrash2 } from "react-icons/fi"; // Added FiTrash2
 
 const EASE = [0.22, 1, 0.36, 1];
 
-function Tile({ item, onClick, index }) {
+// Added onDelete to the Tile props
+function Tile({ item, onClick, index, onDelete }) {
   const aspectClass = index % 5 === 0 ? "aspect-[4/5]" : index % 3 === 0 ? "aspect-square" : "aspect-[4/3]";
 
+  const handleDelete = (e) => {
+    e.stopPropagation(); // Prevents the preview modal from opening when you click delete
+    if (window.confirm("Are you sure you want to delete this image?")) {
+      onDelete(item._id); // Sends the ID to the parent component
+    }
+  };
+
   return (
-    <motion.button
-      onClick={() => onClick(item)}
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.5, ease: EASE, delay: (index % 3) * 0.05 }}
       className={`group relative overflow-hidden rounded-xl border border-[var(--acit-border)] bg-[var(--acit-surface)] ${aspectClass} cursor-pointer`}
+      onClick={() => onClick(item)}
     >
       <img
         src={item.coverImage}
@@ -36,16 +44,27 @@ function Tile({ item, onClick, index }) {
         )}
       </div>
 
-      <div className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm text-white opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Delete Button (Top Right) */}
+      {onDelete && (
+        <button
+          onClick={handleDelete}
+          className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-red-500/80 backdrop-blur-sm text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 z-10"
+          title="Delete"
+        >
+          <FiTrash2 size={14} />
+        </button>
+      )}
+
+      <div className="absolute top-3 left-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm text-white opacity-0 group-hover:opacity-100 transition-opacity">
         <FiExternalLink size={12} />
       </div>
 
       {item.mediaType === "video" && (
-        <div className="absolute top-3 left-3 flex h-7 w-7 items-center justify-center rounded-full bg-acit-orange text-white">
+        <div className="absolute bottom-3 right-3 flex h-7 w-7 items-center justify-center rounded-full bg-acit-orange text-white">
           <FiVideo size={12} />
         </div>
       )}
-    </motion.button>
+    </motion.div>
   );
 }
 
@@ -106,7 +125,7 @@ function Preview({ item, onClose }) {
   );
 }
 
-export function GalleryGrid({ items = [], emptyMessage = "No photos yet. Check back soon." }) {
+export function GalleryGrid({ items = [], emptyMessage = "No photos yet. Check back soon.", onDelete }) {
   const [selected, setSelected] = useState(null);
 
   if (!items.length) {
@@ -122,7 +141,7 @@ export function GalleryGrid({ items = [], emptyMessage = "No photos yet. Check b
     <>
       <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [&>*]:mb-4">
         {items.map((item, i) => (
-          <Tile key={item._id} item={item} index={i} onClick={setSelected} />
+          <Tile key={item._id} item={item} index={i} onClick={setSelected} onDelete={onDelete} />
         ))}
       </div>
       <Preview item={selected} onClose={() => setSelected(null)} />
