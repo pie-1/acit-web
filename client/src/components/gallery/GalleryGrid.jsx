@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiExternalLink, FiImage, FiVideo, FiTrash2 } from "react-icons/fi"; // Added FiTrash2
+import { FiX, FiExternalLink, FiImage, FiVideo, FiTrash2 } from "react-icons/fi"; 
 
 const EASE = [0.22, 1, 0.36, 1];
 
-// Added onDelete to the Tile props
+
 function Tile({ item, onClick, index, onDelete }) {
   const aspectClass = index % 5 === 0 ? "aspect-[4/5]" : index % 3 === 0 ? "aspect-square" : "aspect-[4/3]";
 
   const handleDelete = (e) => {
-    e.stopPropagation(); // Prevents the preview modal from opening when you click delete
+    e.stopPropagation(); 
     if (window.confirm("Are you sure you want to delete this image?")) {
-      onDelete(item._id); // Sends the ID to the parent component
+      onDelete(item._id); 
     }
   };
 
