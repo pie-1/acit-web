@@ -123,6 +123,8 @@ export function AdminModal({ isOpen, onClose, type, initialData, prefill, onSave
                   <option value="Marketing & Communications Chair">Marketing & Communications Chair</option>
                   <option value="Webmaster Chair">Webmaster Chair</option>
                   <option value="Finance Chair">Finance Chair</option>
+                  <option value="PR Manager">PR Manager</option>
+                  <option value="Creative Chair">Creative Chair Lead</option>
                   <option value="Executive Member">Executive Member</option>
                   <option value="Chair Member">Chair Member</option>
                   <option value="General Member">General Member</option>
