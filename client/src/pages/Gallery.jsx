@@ -40,8 +40,13 @@ export function Gallery() {
 
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this item?")) return;
-    await deleteGalleryItem(id);
-    fetchItems();
+    try {
+      await deleteGalleryItem(id);
+      toast.success("Deleted successfully");
+      fetchItems();
+    } catch {
+      toast.error("Failed to delete");
+    }
   };
 
   return (
@@ -62,7 +67,11 @@ export function Gallery() {
       {loading ? (
         <div className="flex justify-center py-20"><FiLoader className="animate-spin text-acit-teal" size={32} /></div>
       ) : (
-        <GalleryGrid items={items} />
+        // Added onDelete here!
+        <GalleryGrid 
+          items={items} 
+          onDelete={canEdit ? handleDelete : null} 
+        />
       )}
 
       <AdminModal

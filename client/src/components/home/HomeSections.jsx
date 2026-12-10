@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useInView, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
   FiArrowRight, FiCalendar, FiMapPin, FiShield, FiEdit3,
-  FiTrendingUp, FiCpu, FiMonitor, FiX, FiExternalLink
+  FiTrendingUp, FiCpu, FiMonitor, FiX, FiExternalLink, FiPenTool
 } from "react-icons/fi";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -90,6 +90,21 @@ const CHAIRS = [
       "Maintain social media presence",
       "Coordinate with Event Team",
       "Maintain consistent branding",
+    ],
+  },
+  // --- ADDED CREATIVE CHAIR HERE ---
+  {
+    icon: FiPenTool,
+    title: "Creative Chair",
+    description: "Oversees visual identity, graphic design, and creative direction.",
+    fullDescription: "The Creative Chair oversees the visual identity, graphic design, and creative direction of the club. They ensure all promotional materials, event branding, and digital assets maintain a professional and engaging aesthetic.",
+    color: "text-[#FF9800]",
+    bg: "bg-[#FF9800]/10",
+    responsibilities: [
+      "Design graphics, posters, and social media content",
+      "Maintain the club's visual branding and guidelines",
+      "Collaborate with the Marketing team on event promotions",
+      "Oversee the creative direction of club merchandise and media",
     ],
   },
 ];
