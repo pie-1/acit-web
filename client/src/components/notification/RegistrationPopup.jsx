@@ -55,7 +55,7 @@ export function RegistrationPopup() {
                   </button>
 
                   <img
-                    src="/src/assets/acit-registration-poster.jpg"
+                    src="/images/acit-registration-poster.jpg"
                     alt="ACIT Membership Registration Open"
                     className="w-full h-auto object-cover block"
                     onError={(e) => {
