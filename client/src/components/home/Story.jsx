@@ -110,8 +110,8 @@ export function Story() {
         className="mb-12 max-w-3xl"
       >
         <p className="mb-3 font-mono text-sm tracking-widest text-acit-teal">// the story so far</p>
-        <h2 className="mb-3 font-heading text-3xl font-bold md:text-5xl">From 12 students to a tech movement.</h2>
-        <p className="text-lg text-[var(--acit-muted)]">Three years. Zero shortcuts. A community that ships.</p>
+        <h2 className="mb-3 font-heading text-3xl font-bold md:text-5xl">From 8 students to a tech movement.</h2>
+        <p className="text-lg text-[var(--acit-muted)]">Four years. Zero shortcuts. A community that ships.</p>
       </motion.div>
 
       <div ref={listRef} className="relative mx-auto">

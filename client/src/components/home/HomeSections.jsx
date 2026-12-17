@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
-  FiArrowRight, FiCalendar, FiMapPin, FiShield, FiEdit3,
-  FiTrendingUp, FiCpu, FiMonitor, FiX, FiExternalLink, FiPenTool
+  FiArrowRight, FiCalendar, FiMapPin, FiShield, FiEdit3,FiUsers,
+  FiTrendingUp, FiCpu, FiMonitor, FiX, FiExternalLink
 } from "react-icons/fi";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -16,95 +16,94 @@ export const SAMPLE_EVENTS = [
 ];
 
 
+
 const CHAIRS = [
   {
-    icon: FiCpu,
-    title: "Research Chair",
-    description: "Drives academic research, paper readings, and project mentorship.",
-    fullDescription: "The Research & Project Lead initiates and oversees at least one new research project annually, mentors members interested in academic or technical research, and represents ACIT projects in college and external exhibitions.",
-    color: "text-acit-teal",
-    bg: "bg-acit-teal/10",
+    icon: FiTrendingUp,
+    title: "Finance Management Team",
+    description: "Manages club finances, budgets, sponsorships, and financial transparency.",
+    fullDescription:
+      "The Finance Management Team, led by the Treasurer, oversees all financial activities of the club. It ensures proper financial planning, transparent record-keeping, and responsible management of funds while supporting teams with event budgets and fundraising opportunities.",
+    color: "text-[#4CAF50]",
+    bg: "bg-[#4CAF50]/10",
     responsibilities: [
-      "Initiate and oversee research projects",
-      "Mentor members in academic research",
-      "Maintain documentation of projects",
-      "Collaborate with faculty and industry experts",
-      "Represent ACIT in exhibitions",
+      "Manage all financial transactions of the club",
+      "Prepare annual and event-specific budgets",
+      "Maintain financial transparency and submit quarterly reports",
+      "Seek sponsorships, grants, and fundraising opportunities",
+      "Document all expenses and revenues",
+      "Support event teams with financial planning",
     ],
   },
   {
     icon: FiCalendar,
-    title: "Event Management Chair",
-    description: "Plans and executes all workshops, hackathons, and meetups.",
-    fullDescription: "The Event Management Team plans and executes all club events, workshops, competitions, and activities. They maintain an annual event calendar, ensure logistical arrangements, and coordinate with Marketing for promotions.",
+    title: "Event Management Team",
+    description: "Plans and executes workshops, competitions, hackathons, and club activities.",
+    fullDescription:
+      "The Event Management Team, led by the Event Lead appointed from Executive Members, plans and executes all club events and activities. The team maintains an annual event calendar, manages event logistics, coordinates promotions with the Marketing Team, and ensures proper feedback collection and reporting.",
     color: "text-acit-orange",
     bg: "bg-acit-orange/10",
     responsibilities: [
-      "Plan and execute all club events",
-      "Maintain annual event calendar",
-      "Ensure logistical arrangements for events",
-      "Coordinate with Marketing for promotions",
-      "Conduct post-event feedback and reporting",
+      "Plan and execute club events, workshops, competitions, and activities",
+      "Maintain an annual event calendar in coordination with the Executive Committee",
+      "Arrange event logistics, including venues, equipment, and permissions",
+      "Coordinate with the Marketing Team for promotions and PR",
+      "Collect feedback and prepare post-event reports",
+      "Maintain discipline and professionalism during events",
+      "Organize at least one in-house workshop monthly, except during examination periods",
+      "Conduct at least 3 minor events, 2 medium events, 1 major event, and 1 recreational event annually",
     ],
   },
   {
-    icon: FiTrendingUp,
-    title: "Finance Chair",
-    description: "Manages club finances, budgets, and sponsorships.",
-    fullDescription: "The Treasurer manages all financial transactions of the club, maintains accurate records of income, expenses, and balances, prepares annual budgets, and presents financial reports at Executive Committee meetings.",
-    color: "text-[#4CAF50]",
-    bg: "bg-[#4CAF50]/10",
+    icon: FiCpu,
+    title: "Research & Project Team",
+    description: "Drives academic research, technical projects, mentorship, and innovation.",
+    fullDescription:
+      "The Research & Project Team, led by the Research Lead appointed from Executive Members or senior Chair Members, promotes academic research and technical innovation within ACIT. The team initiates research projects, mentors interested members, documents project progress, and represents ACIT in exhibitions and competitions.",
+    color: "text-acit-teal",
+    bg: "bg-acit-teal/10",
     responsibilities: [
-      "Maintain accurate financial records",
-      "Present financial reports at meetings",
-      "Prepare annual budgets and funding requests",
-      "Seek sponsorships and manage fundraising",
-      "Ensure compliance with college guidelines",
-    ],
-  },
-  {
-    icon: FiMonitor,
-    title: "Webmaster Chair",
-    description: "Manages the website, digital platforms, and technical infrastructure.",
-    fullDescription: "The Webmaster & Technical Team manages ACIT's official website, online platforms, and digital infrastructure. They support technical requirements of events and innovate digital solutions for club operations.",
-    color: "text-[#E91E63]",
-    bg: "bg-[#E91E63]/10",
-    responsibilities: [
-      "Manage the official website and digital platforms",
-      "Support technical needs for events",
-      "Maintain event archives",
-      "Deploy digital solutions for club operations",
-      "Collaborate with Research for technical outputs",
+      "Initiate and oversee at least one new research or project annually",
+      "Mentor members interested in academic or technical research",
+      "Maintain documentation of ongoing and completed projects",
+      "Track workshop outcomes and identify opportunities for follow-up projects",
+      "Collaborate with faculty, alumni, and industry experts for technical guidance",
+      "Represent ACIT projects in college and external exhibitions",
     ],
   },
   {
     icon: FiEdit3,
-    title: "Marketing & Communications Chair",
-    description: "Handles branding, social media, and external communications.",
-    fullDescription: "The Marketing & Communications Team manages club promotions, branding, and outreach strategies. They design promotional content and maintain professional communication across social media platforms.",
+    title: "Marketing & Communications Team",
+    description: "Manages branding, promotions, social media, public relations, and outreach.",
+    fullDescription:
+      "The Marketing & Communications Team, led by the Marketing Lead appointed from Executive Members, manages ACIT's branding, promotional activities, and external communications. The team maintains a professional online and offline presence, creates promotional content, and collaborates with the Event Team to maximize participation.",
     color: "text-[#9C27B0]",
     bg: "bg-[#9C27B0]/10",
     responsibilities: [
-      "Manage club promotions and branding",
-      "Design promotional content",
-      "Maintain social media presence",
-      "Coordinate with Event Team",
-      "Maintain consistent branding",
+      "Manage club promotions, branding, and outreach strategies",
+      "Design and disseminate promotional content for events",
+      "Maintain professional communication across Facebook, Instagram, LinkedIn, Discord, and other platforms",
+      "Collaborate with the Event Team to maximize participation",
+      "Maintain consistent branding across online and offline platforms",
+      "Manage external relations and maintain ACIT's professional image",
+      "Communicate with sponsors, partners, and media",
+      "Draft press releases, partnership proposals, and external communications",
     ],
   },
-  // --- ADDED CREATIVE CHAIR HERE ---
   {
-    icon: FiPenTool,
-    title: "Creative Chair",
-    description: "Oversees visual identity, graphic design, and creative direction.",
-    fullDescription: "The Creative Chair oversees the visual identity, graphic design, and creative direction of the club. They ensure all promotional materials, event branding, and digital assets maintain a professional and engaging aesthetic.",
-    color: "text-[#FF9800]",
-    bg: "bg-[#FF9800]/10",
+    icon: FiMonitor,
+    title: "Webmaster & Technical Team",
+    description: "Manages ACIT's website, digital infrastructure, and technical event support.",
+    fullDescription:
+      "The Webmaster & Technical Team, led by the Webmaster Lead appointed from Executive Members, manages ACIT's official website, online platforms, and digital infrastructure. The team provides technical support for club events, maintains digital archives in coordination with the Secretary, and develops digital solutions to improve club operations.",
+    color: "text-[#E91E63]",
+    bg: "bg-[#E91E63]/10",
     responsibilities: [
-      "Design graphics, posters, and social media content",
-      "Maintain the club's visual branding and guidelines",
-      "Collaborate with the Marketing team on event promotions",
-      "Oversee the creative direction of club merchandise and media",
+      "Manage ACIT's official website, online platforms, and digital infrastructure",
+      "Support technical requirements of events, including registration systems, livestreams, and AV setups",
+      "Maintain event archives, including photos, reports, and presentations, in coordination with the Secretary",
+      "Innovate and deploy digital solutions for club operations",
+      "Collaborate with the Research Team to publish technical outputs online",
     ],
   },
 ];
@@ -324,75 +323,150 @@ function Countdown({ iso }) {
   );
 }
 
-export function MissionBriefs({ events }) {
-  const list = (events && events.length ? events : SAMPLE_EVENTS).slice(0, 3);
-  const [first, ...rest] = list;
-  const fmt = (d) => new Date(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const REGISTRATION_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSfdmeyOZQ9rNPySPRz4DVwwi-B-EvD2cXLihHqYTswArkzYXA/viewform?usp=publish-editor";
+
+const REGISTRATION_DEADLINE = "2026-12-20T23:59:00+05:45";
+
+export function MissionBriefs() {
+  const upcoming = [
+    {
+      _id: "hackathon",
+      tag: "BUILD · COLLABORATE · COMPETE",
+      title: "Got an idea? Build it.",
+      blurb:
+        "Bring your team, solve real-world problems, and turn your ideas into working projects.",
+      status: "Coming soon",
+      link: "/events",
+    },
+    {
+      _id: "data-science",
+      tag: "LEARN · EXPLORE · CREATE",
+      title: "Make sense of data.",
+      blurb:
+        "Explore Python, data analysis, visualization, and machine learning through hands-on sessions.",
+      status: "Coming soon",
+      link: "/events",
+    },
+  ];
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-24">
-      <Heading
-        kicker="// 01 · mission briefs"
-        title="What's happening next"
-        sub="Workshops, hackathons and reading nights. Show up, build something, go home with a new skill."
-        action={
-          <Link to="/events" className="group inline-flex items-center gap-2 text-sm font-medium text-acit-teal">
-            All events <FiArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-          </Link>
-        }
-      />
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7, ease: EASE }}
-          onPointerMove={glow}
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--acit-border)] bg-[var(--acit-surface)] p-8 transition-colors hover:border-acit-teal/50"
+    <section className="mx-auto max-w-7xl px-6 py-20">
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mb-3 font-mono text-sm tracking-widest text-acit-teal">
+            // GET INVOLVED
+          </p>
+
+          <h2 className="font-heading text-3xl font-bold md:text-5xl">
+            What's happening at ACIT?
+          </h2>
+
+          <p className="mt-3 max-w-xl text-[var(--acit-muted)]">
+            Join the community, challenge yourself, and learn something new.
+            There's always something happening at ACIT.
+          </p>
+        </div>
+
+        <Link
+          to="/events"
+          className="group inline-flex items-center gap-2 text-sm font-medium text-acit-teal"
         >
-          <GlowLayer />
-          <div className="relative">
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-acit-teal/30 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-acit-teal">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-acit-teal opacity-60" />
-                <span className="relative h-2 w-2 rounded-full bg-acit-teal" />
-              </span>
-              Next up · {first.tag}
+          All activities
+          <FiArrowRight
+            size={16}
+            className="transition-transform group-hover:translate-x-1"
+          />
+        </Link>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+        <div className="flex flex-col justify-between rounded-3xl border border-acit-teal/30 bg-[var(--acit-surface)] p-7 md:p-9">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-green-500/30 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-green-500">
+              <span className="h-2 w-2 rounded-full bg-green-500" />
+              Registration Open
             </span>
-            <h3 className="mb-3 font-heading text-3xl font-bold md:text-4xl">{first.title}</h3>
-            <p className="mb-6 max-w-md text-[var(--acit-muted)]">{first.blurb}</p>
-            <p className="mb-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--acit-muted)]">
-              <span className="inline-flex items-center gap-1.5"><FiCalendar size={14} />{fmt(first.date)}</span>
-              <span className="inline-flex items-center gap-1.5"><FiMapPin size={14} />{first.location}</span>
+
+            <p className="mb-3 mt-6 font-mono text-xs uppercase tracking-widest text-acit-teal">
+              ACIT MEMBERSHIP · 2026
             </p>
+
+            <h3 className="mb-3 font-heading text-3xl font-bold md:text-4xl">
+              Find your people. Build your future.
+            </h3>
+
+            <p className="max-w-md text-sm leading-7 text-[var(--acit-muted)]">
+              Join ACIT and become part of a community that learns,
+              builds, shares ideas, and grows together.
+            </p>
+
+            <div className="my-8">
+              <p className="mb-3 font-mono text-[11px] uppercase tracking-widest text-[var(--acit-muted)]">
+                Registration closes · Poush 5
+              </p>
+
+              <Countdown iso={REGISTRATION_DEADLINE} />
+            </div>
           </div>
-          <div className="relative flex flex-wrap items-center justify-between gap-4">
-            <Countdown iso={first.date} />
-            <Link to="/events" className="inline-flex items-center gap-2 rounded-xl bg-acit-teal px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">
-              Save my seat <FiArrowRight size={16} />
-            </Link>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--acit-border)] pt-6">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--acit-muted)]">
+              Be part of the community
+            </span>
+
+            <a
+              href={REGISTRATION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-acit-teal px-6 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
+            >
+              Register Now
+              <FiArrowRight size={16} />
+            </a>
           </div>
-        </motion.div>
+        </div>
+
         <div className="flex flex-col gap-5">
-          {rest.map((e, i) => (
+          {upcoming.map((e) => (
             <motion.div
               key={e._id}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, ease: EASE, delay: 0.1 + i * 0.1 }}
-              onPointerMove={glow}
-              className="group relative flex-1 overflow-hidden rounded-2xl border border-[var(--acit-border)] bg-[var(--acit-surface)] p-6 transition-colors hover:border-acit-teal/50"
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.6, ease: EASE }}
+              className="group flex flex-1 flex-col justify-between rounded-2xl border border-[var(--acit-border)] bg-[var(--acit-surface)] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-acit-teal/50"
             >
-              <GlowLayer />
-              <div className="relative flex items-start justify-between gap-4">
-                <div>
-                  <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-[#D35400]">{e.tag}</p>
-                  <h3 className="mb-1.5 font-heading text-xl font-bold">{e.title}</h3>
-                  <p className="text-sm text-[var(--acit-muted)]">{fmt(e.date)} · {e.location}</p>
-                </div>
-                <FiArrowRight size={18} className="mt-1 shrink-0 text-[var(--acit-muted)] transition-all group-hover:translate-x-1 group-hover:text-acit-teal" />
+              <div>
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-widest text-acit-teal">
+                  {e.tag}
+                </p>
+
+                <h3 className="mb-2 font-heading text-xl font-bold">
+                  {e.title}
+                </h3>
+
+                <p className="text-sm leading-6 text-[var(--acit-muted)]">
+                  {e.blurb}
+                </p>
               </div>
+
+              <Link
+                to={e.link}
+                className="mt-6 flex items-center justify-between text-sm"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--acit-muted)]">
+                  {e.status}
+                </span>
+
+                <span className="inline-flex items-center gap-2 font-medium text-acit-teal">
+                  Learn more
+                  <FiArrowRight
+                    size={16}
+                    className="transition-transform group-hover:translate-x-1"
+                  />
+                </span>
+              </Link>
             </motion.div>
           ))}
         </div>

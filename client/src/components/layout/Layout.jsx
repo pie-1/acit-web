@@ -1,6 +1,7 @@
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { MouseGlow } from '@/components/layout/MouseGlow';
+import { RegistrationPopup } from '@/components/notification/RegistrationPopup';
 import { Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -13,6 +14,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <RegistrationPopup />
       <Toaster
         position="bottom-right"
         toastOptions={{
